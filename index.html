@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iPhone Setup Simulator — Tech Reference</title>
+  <style>
+    :root {
+      --ios-blue: #007AFF;
+      --ios-blue-dark: #0A84FF;
+      --ios-green: #34C759;
+      --ios-red: #FF3B30;
+      --ios-yellow: #FF9F0A;
+      --ios-bg: #F2F2F7;
+      --ios-white: #FFFFFF;
+      --ios-gray1: #8E8E93;
+      --ios-gray3: #C7C7CC;
+      --ios-gray5: #E5E5EA;
+      --ios-gray6: #F2F2F7;
+      --ios-dark: #1C1C1E;
+      --ios-dark2: #2C2C2E;
+      --ios-dark3: #3A3A3C;
+      --scale: 0.83;
+      --phone-w: 393px;
+      --phone-h: 852px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(145deg, #0d0d1f 0%, #111827 60%, #0a1628 100%);
+      min-height: 100vh;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* ── APP HEADER ── */
+    .app-header {
+      position: sticky; top: 0; z-index: 300;
+      background: rgba(10,10,25,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px;
+    }
+    .header-brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; background: linear-gradient(145deg,#1a1a2e,#16213e);
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .brand-text .app-title { font-size: 16px; font-weight: 700; color: white; }
+    .brand-text .app-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 1px; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .ios-badge {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px; padding: 3px 10px; font-size: 11px; color: rgba(255,255,255,0.7);
+    }
+    .step-counter { font-size: 12px; color: rgba(255,255,255,0.5); }
+
+    /* ── LAYOUT ── */
+    .app-layout {
+      display: flex; min-height: calc(100vh - 57px);
+    }
+
+    /* ── STEPS SIDEBAR ── */
+    .steps-sidebar {
+      width: 188px; flex-shrink: 0;
+      background: rgba(0,0,0,0.25);
+      border-right: 1px solid rgba(255,255,255,0.07);
+      overflow-y: auto; padding: 14px 8px;
+    }
+    .sidebar-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.8px; color: rgba(255,255,255,0.3);
+      padding: 0 8px 8px;
+    }
+    .step-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 8px; border-radius: 8px; cursor: pointer;
+      transition: background 0.15s; margin-bottom: 2px;
+    }
+    .step-item:hover { background: rgba(255,255,255,0.07); }
+    .step-item.active { background: rgba(0,122,255,0.22); }
+    .step-num {
+      width: 19px; height: 19px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(255,255,255,0.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.6);
+    }
+    .step-item.active .step-num { background: var(--ios-blue); color: white; }
+    .step-item.done .step-num { background: var(--ios-green); color: white; }
+    .step-label {
+      font-size: 12px; color: rgba(255,255,255,0.65);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .step-item.active .step-label { color: white; font-weight: 500; }
+    .step-item.done .step-label { color: rgba(255,255,255,0.4); }
+
+    /* ── PHONE AREA ── */
+    .phone-area {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; padding: 20px 16px 16px; gap: 14px;
+    }
+
+    .progress-wrap {
+      width: calc(var(--phone-w) * var(--scale));
+      height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: var(--ios-blue); border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── iPHONE FRAME ── */
+    .iphone-frame {
+      width: calc(var(--phone-w) * var(--scale));
+      height: calc(var(--phone-h) * var(--scale));
+      background: #191919;
+      border-radius: calc(54px * var(--scale));
+      position: relative;
+      padding: calc(13px * var(--scale));
+      box-shadow:
+        0 0 0 calc(1.5px * var(--scale)) rgba(255,255,255,0.18),
+        0 0 0 calc(11px * var(--scale)) #232323,
+        0 0 0 calc(12.5px * var(--scale)) rgba(255,255,255,0.06),
+        0 50px 120px rgba(0,0,0,0.95),
+        0 0 80px rgba(0,122,255,0.04);
+    }
+    .iphone-screen {
+      width: 100%; height: 100%;
+      border-radius: calc(44px * var(--scale));
+      overflow: hidden; background: black; position: relative;
+    }
+
+    /* Hardware buttons */
+    .hw { position: absolute; background: #2e2e2e; border-radius: 2px; }
+    .hw-side { right: calc(-4px * var(--scale)); top: calc(175px * var(--scale)); width: calc(4px * var(--scale)); height: calc(80px * var(--scale)); }
+    .hw-vol1 { left: calc(-4px * var(--scale)); top: calc(115px * var(--scale)); width: calc(4px * var(--scale)); height: calc(24px * var(--scale)); }
+    .hw-vol2 { left: calc(-4px * var(--scale)); top: calc(152px * var(--scale)); width: calc(4px * var(--scale)); height: calc(55px * var(--scale)); }
+    .hw-vol3 { left: calc(-4px * var(--scale)); top: calc(216px * var(--scale)); width: calc(4px * var(--scale)); height: calc(55px * var(--scale)); }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      position: absolute;
+      top: calc(11px * var(--scale)); left: 50%; transform: translateX(-50%);
+      width: calc(126px * var(--scale)); height: calc(37px * var(--scale));
+      background: black; border-radius: calc(20px * var(--scale)); z-index: 100;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      position: absolute; top: 0; left: 0; right: 0;
+      height: calc(59px * var(--scale));
+      display: flex; align-items: flex-end;
+      padding: 0 calc(28px * var(--scale)) calc(8px * var(--scale));
+      justify-content: space-between; z-index: 50;
+      font-size: calc(15px * var(--scale)); font-weight: 600;
+    }
+    .status-bar.dark { color: white; }
+    .status-bar.light { color: black; }
+    .status-bar.hidden { opacity: 0; }
+
+    .status-icons { display: flex; align-items: center; gap: calc(5px * var(--scale)); }
+
+    /* Home Indicator */
+    .home-ind {
+      position: absolute; bottom: calc(8px * var(--scale));
+      left: 50%; transform: translateX(-50%);
+      width: calc(134px * var(--scale)); height: calc(5px * var(--scale));
+      border-radius: calc(3px * var(--scale)); z-index: 100;
+    }
+    .home-ind.dark { background: rgba(255,255,255,0.28); }
+    .home-ind.light { background: rgba(0,0,0,0.18); }
+
+    /* Screen Content */
+    .screen-slot {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden;
+    }
+    .screen-inner { animation: slideIn 0.28s ease-out; width: 100%; height: 100%; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(18px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideBack {
+      from { opacity: 0; transform: translateX(-18px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .screen-inner.back { animation: slideBack 0.28s ease-out; }
+
+    /* ── NAV CONTROLS ── */
+    .nav-controls { display: flex; align-items: center; gap: 10px; }
+    .nav-btn {
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.07);
+      color: white; padding: 9px 20px; border-radius: 18px;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.14); }
+    .nav-btn:disabled { opacity: 0.25; cursor: default; }
+    .nav-btn.primary { background: var(--ios-blue); border-color: var(--ios-blue); }
+    .nav-btn.primary:hover { background: #005ecb; border-color: #005ecb; }
+    .kbd-hint { font-size: 11px; color: rgba(255,255,255,0.3); }
+
+    /* ── TECH NOTES PANEL ── */
+    .notes-panel {
+      width: 272px; flex-shrink: 0;
+      background: rgba(0,0,0,0.25);
+      border-left: 1px solid rgba(255,255,255,0.07);
+      overflow-y: auto; padding: 14px 12px;
+    }
+    .notes-panel-title {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.8px; color: rgba(255,255,255,0.3); padding: 0 4px 10px;
+    }
+    .note-block { margin-bottom: 12px; }
+    .note-block-title {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: rgba(255,255,255,0.35); margin-bottom: 6px;
+      padding: 0 4px;
+    }
+    .note-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 9px; padding: 10px 11px; margin-bottom: 6px;
+      font-size: 12.5px; color: rgba(255,255,255,0.72); line-height: 1.5;
+    }
+    .note-card strong { color: white; font-weight: 600; }
+    .script-card {
+      background: rgba(0,122,255,0.1);
+      border-left: 3px solid var(--ios-blue);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 11px; margin-bottom: 6px;
+      font-size: 12.5px; color: rgba(255,255,255,0.8); line-height: 1.5;
+      font-style: italic;
+    }
+    .warn-card {
+      background: rgba(255,159,10,0.1);
+      border-left: 3px solid var(--ios-yellow);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 11px; margin-bottom: 6px;
+      font-size: 12.5px; color: rgba(255,255,255,0.8); line-height: 1.5;
+    }
+    .tip-row { display: flex; gap: 7px; align-items: flex-start; margin-bottom: 7px; }
+    .tip-dot {
+      width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; margin-top: 1px;
+      display: flex; align-items: center; justify-content: center; font-size: 9px;
+    }
+    .tip-dot.blue { background: rgba(0,122,255,0.3); color: #5ac8fa; }
+    .tip-dot.orange { background: rgba(255,159,10,0.3); color: #FF9F0A; }
+    .tip-dot.green { background: rgba(52,199,89,0.3); color: #34C759; }
+    .tip-text { font-size: 12.5px; color: rgba(255,255,255,0.7); line-height: 1.45; }
+
+    /* ════════════════════════════════════════
+       iOS SCREEN COMPONENTS
+    ════════════════════════════════════════ */
+
+    /* HELLO */
+    .s-hello {
+      width: 100%; height: 100%; background: black;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; position: relative;
+    }
+    .hello-word {
+      font-size: calc(58px * var(--scale)); font-weight: 200; color: white;
+      text-align: center; transition: opacity 0.6s ease;
+    }
+    .hello-swipe {
+      position: absolute; bottom: calc(55px * var(--scale));
+      width: 100%; text-align: center; color: rgba(255,255,255,0.55);
+    }
+    .hello-swipe-arrow {
+      font-size: calc(22px * var(--scale));
+      animation: floatUp 1.6s ease-in-out infinite;
+      display: block; margin-bottom: 3px;
+    }
+    .hello-swipe-label { font-size: calc(13px * var(--scale)); letter-spacing: 0.2px; }
+    @keyframes floatUp {
+      0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); }
+    }
+
+    /* BASE SCREEN WRAPPER */
+    .s-base {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      padding-top: calc(59px * var(--scale));
+      padding-bottom: calc(34px * var(--scale));
+    }
+    .s-base.bg-white { background: white; }
+    .s-base.bg-gray  { background: var(--ios-bg); }
+    .s-base.bg-dark  { background: black; }
+    .s-base.bg-dark2 { background: var(--ios-dark); }
+
+    .s-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+
+    .s-center {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; text-align: center;
+      padding: calc(28px * var(--scale)) calc(24px * var(--scale)) calc(12px * var(--scale));
+    }
+
+    .s-icon { font-size: calc(62px * var(--scale)); margin-bottom: calc(16px * var(--scale)); }
+    .s-icon-img {
+      width: calc(80px * var(--scale)); height: calc(80px * var(--scale));
+      margin-bottom: calc(20px * var(--scale));
+    }
+
+    .s-title {
+      font-size: calc(28px * var(--scale)); font-weight: 700; color: black;
+      line-height: 1.2; margin-bottom: calc(12px * var(--scale));
+    }
+    .s-title.xl { font-size: calc(32px * var(--scale)); }
+    .s-title.white { color: white; }
+
+    .s-body {
+      font-size: calc(15px * var(--scale)); color: rgba(0,0,0,0.55);
+      line-height: 1.55; text-align: center;
+    }
+    .s-body.white { color: rgba(255,255,255,0.6); }
+    .s-body.left { text-align: left; }
+
+    /* iOS Button */
+    .ios-btn {
+      display: block; width: calc(100% - calc(32px * var(--scale)));
+      margin: calc(8px * var(--scale)) calc(16px * var(--scale));
+      padding: calc(16px * var(--scale));
+      background: var(--ios-blue); color: white;
+      border: none; border-radius: calc(14px * var(--scale));
+      font-size: calc(17px * var(--scale)); font-weight: 600;
+      font-family: inherit; text-align: center; cursor: pointer;
+    }
+    .ios-btn.gray { background: var(--ios-gray5); color: var(--ios-blue); }
+    .ios-btn.text-only {
+      background: transparent; color: var(--ios-blue);
+      font-size: calc(15px * var(--scale)); font-weight: 400;
+      padding-top: calc(10px * var(--scale)); padding-bottom: calc(10px * var(--scale));
+    }
+    .ios-btn.dark-btn { background: rgba(255,255,255,0.15); color: white; }
+
+    /* iOS List */
+    .ios-list {
+      background: white; margin: calc(16px * var(--scale));
+      border-radius: calc(10px * var(--scale)); overflow: hidden;
+    }
+    .ios-list.inset { margin: calc(10px * var(--scale)) calc(16px * var(--scale)); }
+
+    .ios-row {
+      display: flex; align-items: center;
+      padding: calc(11px * var(--scale)) calc(16px * var(--scale));
+      border-bottom: 0.5px solid rgba(60,60,67,0.2); cursor: pointer;
+      min-height: calc(44px * var(--scale));
+    }
+    .ios-row:last-child { border-bottom: none; }
+    .ios-row:active { background: rgba(0,0,0,0.05); }
+
+    .row-icon {
+      width: calc(30px * var(--scale)); height: calc(30px * var(--scale));
+      border-radius: calc(7px * var(--scale));
+      display: flex; align-items: center; justify-content: center;
+      margin-right: calc(12px * var(--scale)); font-size: calc(17px * var(--scale));
+      flex-shrink: 0;
+    }
+    .row-text { flex: 1; }
+    .row-title { font-size: calc(17px * var(--scale)); color: black; }
+    .row-sub { font-size: calc(13px * var(--scale)); color: var(--ios-gray1); margin-top: 1px; }
+    .row-check { color: var(--ios-blue); font-size: calc(20px * var(--scale)); margin-left: 8px; }
+    .row-chev { color: var(--ios-gray3); font-size: calc(14px * var(--scale)); margin-left: 6px; }
+    .row-detail { color: var(--ios-gray1); font-size: calc(15px * var(--scale)); margin-right: 4px; }
+    .row-badge {
+      background: var(--ios-blue); color: white; border-radius: 10px;
+      padding: 2px 8px; font-size: calc(12px * var(--scale)); font-weight: 600;
+    }
+
+    /* Section header above list */
+    .list-header {
+      font-size: calc(13px * var(--scale)); color: var(--ios-gray1);
+      padding: calc(16px * var(--scale)) calc(32px * var(--scale)) calc(6px * var(--scale));
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .list-footer {
+      font-size: calc(13px * var(--scale)); color: var(--ios-gray1);
+      padding: calc(8px * var(--scale)) calc(32px * var(--scale)) calc(16px * var(--scale));
+      line-height: 1.4;
+    }
+
+    /* PASSCODE */
+    .s-passcode {
+      width: 100%; height: 100%; background: var(--ios-dark);
+      display: flex; flex-direction: column; align-items: center;
+      padding-top: calc(80px * var(--scale));
+    }
+    .pc-title { font-size: calc(20px * var(--scale)); font-weight: 600; color: white; margin-bottom: 4px; }
+    .pc-sub {
+      font-size: calc(13px * var(--scale)); color: rgba(255,255,255,0.45);
+      text-align: center; padding: 0 calc(40px * var(--scale));
+      margin-bottom: calc(30px * var(--scale));
+    }
+    .pc-dots { display: flex; gap: calc(14px * var(--scale)); margin-bottom: calc(36px * var(--scale)); }
+    .pc-dot {
+      width: calc(14px * var(--scale)); height: calc(14px * var(--scale));
+      border-radius: 50%; border: calc(1.5px * var(--scale)) solid rgba(255,255,255,0.45);
+      transition: background 0.15s;
+    }
+    .pc-dot.filled { background: white; border-color: white; }
+    .pc-keypad {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: calc(14px * var(--scale));
+      padding: 0 calc(24px * var(--scale)); width: 100%;
+    }
+    .pc-key {
+      aspect-ratio: 1; border-radius: 50%; cursor: pointer; user-select: none;
+      background: rgba(255,255,255,0.14);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: background 0.1s;
+    }
+    .pc-key:active { background: rgba(255,255,255,0.28); }
+    .pc-key.blank { background: transparent !important; cursor: default; }
+    .pc-key-n { font-size: calc(26px * var(--scale)); font-weight: 300; color: white; line-height: 1; }
+    .pc-key-l { font-size: calc(9px * var(--scale)); color: rgba(255,255,255,0.45); letter-spacing: 1px; font-weight: 500; }
+
+    /* FACE ID */
+    .s-faceid {
+      width: 100%; height: 100%; background: var(--ios-dark);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: calc(20px * var(--scale));
+    }
+    .faceid-box {
+      width: calc(110px * var(--scale)); height: calc(130px * var(--scale));
+      border: calc(2.5px * var(--scale)) solid rgba(255,255,255,0.35);
+      border-radius: calc(28px * var(--scale)); position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .faceid-box svg { width: 60%; height: 60%; opacity: 0.5; }
+    .faceid-scan {
+      position: absolute; left: 0; right: 0; height: calc(2px * var(--scale));
+      background: linear-gradient(90deg, transparent, var(--ios-blue), transparent);
+      animation: faceScanning 2s ease-in-out infinite;
+    }
+    @keyframes faceScanning {
+      0%   { top: 5%; opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { top: 90%; opacity: 0; }
+    }
+    .faceid-title { font-size: calc(22px * var(--scale)); font-weight: 700; color: white; text-align: center; }
+    .faceid-sub { font-size: calc(14px * var(--scale)); color: rgba(255,255,255,0.5); text-align: center; padding: 0 calc(30px * var(--scale)); line-height: 1.4; }
+
+    /* APPLE ID */
+    .s-appleid {
+      width: 100%; height: 100%; background: var(--ios-bg);
+      display: flex; flex-direction: column;
+      padding-top: calc(59px * var(--scale));
+      padding-bottom: calc(34px * var(--scale));
+    }
+    .field-group {
+      background: white; border-radius: calc(10px * var(--scale));
+      margin: calc(12px * var(--scale)) calc(16px * var(--scale)); overflow: hidden;
+    }
+    .field-row {
+      display: flex; align-items: center;
+      padding: calc(12px * var(--scale)) calc(16px * var(--scale));
+      border-bottom: 0.5px solid rgba(60,60,67,0.2); min-height: calc(44px * var(--scale));
+    }
+    .field-row:last-child { border-bottom: none; }
+    .field-label { font-size: calc(17px * var(--scale)); color: black; width: 35%; }
+    .field-input {
+      font-size: calc(17px * var(--scale)); color: rgba(0,0,0,0.35);
+      flex: 1; text-align: right;
+    }
+
+    /* TERMS */
+    .terms-scroll {
+      background: white; margin: calc(8px * var(--scale)) calc(16px * var(--scale));
+      border-radius: calc(10px * var(--scale));
+      padding: calc(14px * var(--scale));
+      height: calc(340px * var(--scale));
+      overflow-y: auto; font-size: calc(12px * var(--scale));
+      color: rgba(0,0,0,0.65); line-height: 1.6;
+    }
+    .terms-scroll h3 { font-size: calc(13px * var(--scale)); font-weight: 700; margin-bottom: 4px; color: black; }
+    .terms-scroll p { margin-bottom: 10px; }
+
+    /* EXPRESS SETTINGS toggles */
+    .toggle-row {
+      display: flex; align-items: flex-start;
+      padding: calc(12px * var(--scale)) calc(16px * var(--scale));
+      border-bottom: 0.5px solid rgba(60,60,67,0.2);
+      gap: calc(10px * var(--scale));
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-text { flex: 1; }
+    .toggle-title { font-size: calc(15px * var(--scale)); font-weight: 500; color: black; }
+    .toggle-sub { font-size: calc(12px * var(--scale)); color: var(--ios-gray1); margin-top: 2px; line-height: 1.35; }
+    .toggle-switch {
+      width: calc(51px * var(--scale)); height: calc(31px * var(--scale));
+      background: var(--ios-green); border-radius: calc(16px * var(--scale));
+      position: relative; flex-shrink: 0; cursor: pointer;
+    }
+    .toggle-switch::after {
+      content: ''; position: absolute;
+      width: calc(27px * var(--scale)); height: calc(27px * var(--scale));
+      background: white; border-radius: 50%;
+      top: calc(2px * var(--scale)); right: calc(2px * var(--scale));
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .toggle-switch.off { background: var(--ios-gray3); }
+    .toggle-switch.off::after { right: auto; left: calc(2px * var(--scale)); }
+
+    /* APPEARANCE */
+    .appearance-options {
+      display: flex; gap: calc(16px * var(--scale));
+      padding: calc(20px * var(--scale)) calc(20px * var(--scale)) 0;
+      justify-content: center;
+    }
+    .appear-option { text-align: center; cursor: pointer; }
+    .appear-preview {
+      width: calc(120px * var(--scale)); height: calc(160px * var(--scale));
+      border-radius: calc(14px * var(--scale)); overflow: hidden;
+      border: calc(3px * var(--scale)) solid transparent; margin-bottom: calc(8px * var(--scale));
+      position: relative;
+    }
+    .appear-option.selected .appear-preview { border-color: var(--ios-blue); }
+    .appear-preview-light {
+      background: white; width: 100%; height: 100%;
+      display: flex; flex-direction: column; padding: 10px 8px; gap: 6px;
+    }
+    .appear-preview-dark {
+      background: #1c1c1e; width: 100%; height: 100%;
+      display: flex; flex-direction: column; padding: 10px 8px; gap: 6px;
+    }
+    .appear-bar { height: 6px; border-radius: 3px; }
+    .appear-bar.blue { background: #007AFF; width: 70%; }
+    .appear-bar.gray-l { background: #e5e5ea; width: 90%; }
+    .appear-bar.gray-d { background: #3a3a3c; width: 90%; }
+    .appear-bar.gray-l2 { background: #e5e5ea; width: 55%; }
+    .appear-bar.gray-d2 { background: #3a3a3c; width: 55%; }
+    .appear-circle { width: 24px; height: 24px; border-radius: 50%; background: #007AFF; }
+    .appear-label { font-size: calc(14px * var(--scale)); font-weight: 500; color: black; }
+    .appear-check { color: var(--ios-blue); font-size: calc(18px * var(--scale)); }
+
+    /* WELCOME */
+    .s-welcome {
+      width: 100%; height: 100%;
+      background: linear-gradient(175deg, #001aff11 0%, #000 40%);
+      background-color: black;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: calc(16px * var(--scale));
+      position: relative; overflow: hidden;
+    }
+    .welcome-glow {
+      position: absolute; width: calc(250px * var(--scale)); height: calc(250px * var(--scale));
+      background: radial-gradient(circle, rgba(0,122,255,0.25) 0%, transparent 70%);
+      border-radius: 50%; top: 20%;
+    }
+    .welcome-logo { font-size: calc(70px * var(--scale)); z-index: 1; }
+    .welcome-title { font-size: calc(30px * var(--scale)); font-weight: 700; color: white; z-index: 1; }
+    .welcome-sub { font-size: calc(16px * var(--scale)); color: rgba(255,255,255,0.5); z-index: 1; }
+    .welcome-btn {
+      position: absolute; bottom: calc(60px * var(--scale));
+      left: calc(16px * var(--scale)); right: calc(16px * var(--scale));
+      background: var(--ios-blue); color: white; border: none;
+      border-radius: calc(14px * var(--scale)); padding: calc(16px * var(--scale));
+      font-size: calc(17px * var(--scale)); font-weight: 600;
+      font-family: inherit; cursor: pointer; z-index: 1;
+    }
+
+    /* QR + search bar for wifi */
+    .search-bar {
+      background: rgba(118,118,128,0.12); border-radius: calc(10px * var(--scale));
+      display: flex; align-items: center; gap: 6px;
+      margin: calc(8px * var(--scale)) calc(16px * var(--scale)) calc(4px * var(--scale));
+      padding: calc(8px * var(--scale)) calc(12px * var(--scale));
+    }
+    .search-icon { color: var(--ios-gray1); font-size: calc(14px * var(--scale)); }
+    .search-text { font-size: calc(15px * var(--scale)); color: var(--ios-gray1); }
+
+    /* iPhone accent glow */
+    .phone-glow {
+      position: absolute; inset: -20px;
+      background: radial-gradient(ellipse at 50% 50%, rgba(0,122,255,0.07) 0%, transparent 70%);
+      pointer-events: none; z-index: -1;
+    }
+
+    /* ── APP ICON TAP ── */
+    .app-icon-tappable { cursor: pointer; transition: opacity 0.1s, transform 0.15s; }
+    .app-icon-tappable:active { opacity: 0.6 !important; transform: scale(0.88) !important; }
+    .app-icon-pulse { animation: appPulse 1.8s ease-in-out infinite; }
+    @keyframes appPulse {
+      0%, 100% { box-shadow: 0 0 0 calc(3px * var(--scale)) white, 0 0 0 calc(6px * var(--scale)) rgba(255,255,255,0.4), 0 0 18px 4px rgba(0,120,212,0.55); }
+      50%       { box-shadow: 0 0 0 calc(3px * var(--scale)) white, 0 0 0 calc(9px * var(--scale)) rgba(255,255,255,0.2), 0 0 28px 8px rgba(0,120,212,0.8); }
+    }
+
+    /* ── INTERACTIVE PRESS STATES ── */
+    .ios-btn { cursor: pointer; transition: opacity 0.1s, transform 0.1s; user-select: none; }
+    .ios-btn:active { opacity: 0.55 !important; transform: scale(0.97) !important; }
+
+    .ios-row { cursor: pointer; transition: background 0.1s; }
+    .ios-row:active { background: rgba(0,0,0,0.07) !important; }
+
+    .welcome-btn { cursor: pointer; transition: opacity 0.1s, transform 0.1s; }
+    .welcome-btn:active { opacity: 0.65 !important; transform: scale(0.97) !important; }
+
+    .pc-key { cursor: pointer; transition: background 0.08s, transform 0.08s; }
+    .pc-key:active { background: rgba(255,255,255,0.35) !important; transform: scale(0.92) !important; }
+
+    .appear-option { cursor: pointer; transition: opacity 0.1s; }
+    .appear-option:active { opacity: 0.7 !important; }
+
+    .toggle-switch { cursor: pointer; transition: background 0.2s; }
+
+    /* Inline CP buttons (button elements inside screen renders) */
+    button { cursor: pointer; transition: opacity 0.1s, transform 0.1s; }
+    button:active { opacity: 0.6 !important; transform: scale(0.97) !important; }
+
+    /* Scrollbars */
+    .steps-sidebar::-webkit-scrollbar,
+    .notes-panel::-webkit-scrollbar,
+    .s-scroll::-webkit-scrollbar { width: 3px; }
+    .steps-sidebar::-webkit-scrollbar-thumb,
+    .notes-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+    .s-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 2px; }
+
+    /* Quick Start illustration */
+    .qs-phones {
+      display: flex; gap: calc(20px * var(--scale)); align-items: center;
+      margin: calc(20px * var(--scale)) auto calc(24px * var(--scale));
+    }
+    .qs-phone {
+      width: calc(50px * var(--scale)); height: calc(90px * var(--scale));
+      background: var(--ios-gray5); border-radius: calc(10px * var(--scale));
+      border: calc(2px * var(--scale)) solid var(--ios-gray3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: calc(22px * var(--scale));
+    }
+    .qs-arrow { font-size: calc(24px * var(--scale)); color: var(--ios-blue); }
+
+    /* iCloud bullet list */
+    .icloud-feature {
+      display: flex; align-items: center; gap: calc(12px * var(--scale));
+      padding: calc(10px * var(--scale)) calc(24px * var(--scale));
+    }
+    .icloud-icon {
+      width: calc(34px * var(--scale)); height: calc(34px * var(--scale));
+      border-radius: calc(8px * var(--scale));
+      display: flex; align-items: center; justify-content: center;
+      font-size: calc(18px * var(--scale)); flex-shrink: 0;
+    }
+    .icloud-text { font-size: calc(15px * var(--scale)); color: black; font-weight: 500; }
+    .icloud-sub { font-size: calc(12px * var(--scale)); color: var(--ios-gray1); }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-brand">
+    <div class="brand-icon">📱</div>
+    <div class="brand-text">
+      <div class="app-title">iPhone Setup Simulator</div>
+      <div class="app-sub">Remote Tech Reference Tool</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="ios-badge" id="ios-ver">iOS 18</span>
+    <span class="step-counter" id="step-counter">Step 1 of 20</span>
+  </div>
+</header>
+
+<div class="app-layout">
+  <!-- LEFT: Steps sidebar -->
+  <nav class="steps-sidebar" id="steps-sidebar"></nav>
+
+  <!-- CENTER: Phone + controls -->
+  <div class="phone-area">
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="iphone-wrapper" style="position:relative">
+      <div class="phone-glow"></div>
+      <div class="iphone-frame">
+        <!-- Hardware buttons -->
+        <div class="hw hw-side"></div>
+        <div class="hw hw-vol1"></div>
+        <div class="hw hw-vol2"></div>
+        <div class="hw hw-vol3"></div>
+
+        <div class="iphone-screen">
+          <div class="dynamic-island"></div>
+          <div class="status-bar dark" id="status-bar">
+            <span id="status-time">9:41</span>
+            <div class="status-icons">
+              <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor">
+                <rect x="0" y="3" width="3" height="9" rx="1" opacity="0.4"/>
+                <rect x="4.5" y="2" width="3" height="10" rx="1" opacity="0.7"/>
+                <rect x="9" y="0" width="3" height="12" rx="1"/>
+                <rect x="13.5" y="0" width="3" height="12" rx="1"/>
+              </svg>
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
+                <path d="M8 2.4C10.6 2.4 12.9 3.5 14.5 5.3L16 3.8C14 1.4 11.2 0 8 0C4.8 0 2 1.4 0 3.8L1.5 5.3C3.1 3.5 5.4 2.4 8 2.4Z" opacity="0.4"/>
+                <path d="M8 5.6C9.8 5.6 11.4 6.3 12.6 7.5L14.1 6C12.5 4.4 10.4 3.4 8 3.4C5.6 3.4 3.5 4.4 1.9 6L3.4 7.5C4.6 6.3 6.2 5.6 8 5.6Z" opacity="0.7"/>
+                <path d="M8 8.8C9.1 8.8 10.1 9.2 10.8 9.9L8 12.8L5.2 9.9C5.9 9.2 6.9 8.8 8 8.8Z"/>
+              </svg>
+              <svg width="25" height="12" viewBox="0 0 25 12" fill="currentColor">
+                <rect x="0" y="1" width="22" height="10" rx="3.5" stroke="currentColor" stroke-width="1" fill="none" opacity="0.35"/>
+                <rect x="23" y="4" width="2" height="4" rx="1" opacity="0.4"/>
+                <rect x="1.5" y="2.5" width="17" height="7" rx="2" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="screen-slot" id="screen-slot"></div>
+          <div class="home-ind dark" id="home-ind"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-controls">
+      <button class="nav-btn" id="btn-prev" disabled>← Back</button>
+      <button class="nav-btn primary" id="btn-next">Next →</button>
+    </div>
+    <div class="kbd-hint">← → arrow keys to navigate</div>
+  </div>
+
+  <!-- RIGHT: Tech notes -->
+  <aside class="notes-panel" id="notes-panel">
+    <div class="notes-panel-title">Tech Notes</div>
+    <div id="notes-content"></div>
+  </aside>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════
+   SCREEN DATA
+   Each screen: id, name, statusDark, darkHome, render(), notes{}
+════════════════════════════════════════════════════ */
+const SCREENS = [
+  {
+    id: 'hello',
+    name: 'Hello',
+    statusDark: true,
+    darkHome: true,
+    render() {
+      return `<div class="screen-inner s-hello">
+        <div class="hello-word" id="hello-word">Hello</div>
+        <div class="hello-swipe">
+          <span class="hello-swipe-arrow">↑</span>
+          <span class="hello-swipe-label">swipe up to begin</span>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'The first screen after powering on a new or factory-reset iPhone. Displays "Hello" in rotating world languages.',
+      script: '"Hi! On your phone you should see a black screen that says Hello. Go ahead and swipe up from the very bottom of the screen to get started."',
+      tips: [
+        { type: 'blue', text: 'Phone must be charged enough to proceed — at least 20% recommended.' },
+        { type: 'orange', text: 'If screen is totally black, hold Side button for 5 seconds to power on.' },
+        { type: 'orange', text: 'If stuck on Hello, try a force restart: Vol Up → Vol Down → Hold Side Button until Apple logo.' },
+        { type: 'green', text: 'Older iPhones with a Home button: press Home instead of swiping up.' },
+      ]
+    }
+  },
+
+  {
+    id: 'language',
+    name: 'Language',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      const langs = ['English','Español','Français','Deutsch','中文 (简体)','日本語','한국어','Italiano','Português','Arabic'];
+      return `<div class="screen-inner s-base bg-white">
+        <div class="s-scroll">
+          <div style="padding: calc(20px * var(--scale)) calc(24px * var(--scale)) calc(8px * var(--scale)); text-align:center">
+            <div class="s-title" style="font-size:calc(34px * var(--scale))">English</div>
+          </div>
+          <div class="ios-list" style="margin-top:0">
+            ${langs.map((l,i) => `
+            <div class="ios-row">
+              <div class="row-text"><div class="row-title">${l}</div></div>
+              ${i===0 ? '<div class="row-check">✓</div>' : '<div class="row-chev">›</div>'}
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'User selects the primary display language for the device. English is pre-selected at top.',
+      script: '"You should see a list of languages with English at the top — it should already be selected. If that looks right, tap Continue or tap English to move on."',
+      tips: [
+        { type: 'blue', text: 'English is typically pre-highlighted. User just taps it to confirm.' },
+        { type: 'orange', text: 'If user accidentally selects a wrong language, the whole UI changes — tell them to look for settings icon and reset language.' },
+        { type: 'green', text: 'For bilingual users: they can add additional languages later in Settings > General > Language & Region.' },
+      ]
+    }
+  },
+
+  {
+    id: 'country',
+    name: 'Country / Region',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner s-base bg-gray">
+        <div class="s-scroll">
+          <div style="padding: calc(20px * var(--scale)) calc(24px * var(--scale)) calc(4px * var(--scale)); text-align:center">
+            <div class="s-title">Country or Region</div>
+          </div>
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <span class="search-text">Search</span>
+          </div>
+          <div class="ios-list" style="margin-top:4px">
+            <div class="ios-row">
+              <div class="row-text"><div class="row-title">United States</div></div>
+              <div class="row-check">✓</div>
+            </div>
+            <div class="ios-row">
+              <div class="row-text"><div class="row-title">Canada</div></div>
+              <div class="row-chev">›</div>
+            </div>
+            <div class="ios-row">
+              <div class="row-text"><div class="row-title">United Kingdom</div></div>
+              <div class="row-chev">›</div>
+            </div>
+            <div class="ios-row">
+              <div class="row-text"><div class="row-title">Australia</div></div>
+              <div class="row-chev">›</div>
+            </div>
+            <div class="ios-row">
+              <div class="row-text"><div class="row-title">Mexico</div></div>
+              <div class="row-chev">›</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Sets the region for date format, currency, and regional content. United States should be pre-selected.',
+      script: '"Now it should show a country selection — United States should already be checked. Just tap it to continue."',
+      tips: [
+        { type: 'blue', text: 'Region affects App Store availability and default measurement units (miles vs km).' },
+        { type: 'orange', text: 'Wrong region = wrong App Store country. Can cause issues downloading certain apps.' },
+        { type: 'green', text: 'Can be changed later in Settings > General > Language & Region.' },
+      ]
+    }
+  },
+
+  {
+    id: 'quickstart',
+    name: 'Quick Start',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner s-base bg-white">
+        <div class="s-scroll">
+          <div class="s-center">
+            <div class="qs-phones">
+              <div class="qs-phone">📱</div>
+              <div class="qs-arrow">→</div>
+              <div class="qs-phone" style="background:#e8f4ff; border-color:#007AFF">📱</div>
+            </div>
+            <div class="s-title">Quick Start</div>
+            <div class="s-body" style="margin-bottom: calc(20px * var(--scale))">
+              Use your Apple ID and settings from a nearby iPhone or iPad to automatically set up this iPhone.
+            </div>
+          </div>
+          <div class="ios-btn" style="margin-top:0">Set Up with Another iPhone</div>
+          <div class="ios-btn text-only">Set Up Without Another Device</div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Offers to transfer settings/data wirelessly from an existing iPhone nearby. For remote setup, user will choose "Set Up Without Another Device".',
+      script: '"On this screen you\'ll see an option to transfer from another iPhone. Since we\'re setting this up fresh, tap \'Set Up Without Another Device\' at the bottom of the screen."',
+      tips: [
+        { type: 'blue', text: 'Quick Start requires the old phone to be nearby and unlocked with Bluetooth on.' },
+        { type: 'orange', text: 'If the user sees their old phone appear in a bubble on screen, they may be too close — just have them tap "Set Up Without Another Device".' },
+        { type: 'green', text: 'Quick Start can migrate all apps, settings, and data wirelessly — useful to know for future full migrations.' },
+      ]
+    }
+  },
+
+  {
+    id: 'wifi',
+    name: 'Wi-Fi',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      const networks = [
+        { name: 'HomeNetwork_5G', lock: true, strength: 'strong' },
+        { name: 'XFINITY_2G', lock: true, strength: 'strong' },
+        { name: 'Varay-Guest', lock: true, strength: 'medium' },
+        { name: 'ATT-WiFi-3490', lock: true, strength: 'weak' },
+        { name: 'OpenNetwork', lock: false, strength: 'medium' },
+      ];
+      return `<div class="screen-inner s-base bg-gray">
+        <div class="s-scroll">
+          <div style="padding: calc(20px * var(--scale)) calc(24px * var(--scale)) calc(4px * var(--scale)); text-align:center">
+            <div class="s-title">Wi-Fi Networks</div>
+          </div>
+          <div class="ios-list">
+            ${networks.map((n,i) => `
+            <div class="ios-row">
+              <div class="row-text">
+                <div class="row-title">${n.name}</div>
+              </div>
+              ${n.lock ? '<span style="color:var(--ios-gray1);font-size:calc(13px * var(--scale));margin-right:4px">🔒</span>' : ''}
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="${n.strength==='strong'?'#007AFF':n.strength==='medium'?'#007AFF':'var(--ios-gray3)'}" style="margin-right:6px">
+                <path d="M8 2.4C10.6 2.4 12.9 3.5 14.5 5.3L16 3.8C14 1.4 11.2 0 8 0C4.8 0 2 1.4 0 3.8L1.5 5.3C3.1 3.5 5.4 2.4 8 2.4Z" opacity="${n.strength==='strong'?'1':'0.3'}"/>
+                <path d="M8 5.6C9.8 5.6 11.4 6.3 12.6 7.5L14.1 6C12.5 4.4 10.4 3.4 8 3.4C5.6 3.4 3.5 4.4 1.9 6L3.4 7.5C4.6 6.3 6.2 5.6 8 5.6Z" opacity="${n.strength==='weak'?'0.3':'1'}"/>
+                <path d="M8 8.8C9.1 8.8 10.1 9.2 10.8 9.9L8 12.8L5.2 9.9C5.9 9.2 6.9 8.8 8 8.8Z"/>
+              </svg>
+              <div class="row-chev">›</div>
+            </div>`).join('')}
+          </div>
+          <div class="ios-list" style="margin-top: calc(16px * var(--scale))">
+            <div class="ios-row" style="justify-content:space-between">
+              <div class="row-title" style="color:var(--ios-blue)">Use Cellular Connection</div>
+            </div>
+          </div>
+          <div class="list-footer">Choose a Wi-Fi network or use your cellular connection to continue setting up iPhone.</div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'iPhone needs internet to activate, download updates, and sign into Apple ID. User must connect to Wi-Fi or have active cellular.',
+      script: '"Now you\'ll see a list of Wi-Fi networks. Can you see your home Wi-Fi network in the list? Tap it, then enter the password when prompted."',
+      tips: [
+        { type: 'orange', text: 'If home Wi-Fi doesn\'t appear, ask them to move closer to the router or check if 5GHz band is visible.' },
+        { type: 'orange', text: 'If they have no Wi-Fi and no active SIM, setup will stall here. They must have one or the other.' },
+        { type: 'blue', text: 'Corporate/enterprise Wi-Fi with certificates may not work here — use a hotspot or personal Wi-Fi instead.' },
+        { type: 'green', text: '"Use Cellular Connection" option works if SIM is already activated and has a data plan.' },
+      ]
+    }
+  },
+
+  {
+    id: 'dataprivacy',
+    name: 'Data & Privacy',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner s-base bg-white">
+        <div class="s-scroll">
+          <div class="s-center">
+            <div class="s-icon">🤲</div>
+            <div class="s-title">Data &amp; Privacy</div>
+            <div class="s-body">
+              When you use features that request personal data, Apple shows this icon. You can choose to share or not share this information.<br><br>
+              Apple products are designed to protect your privacy and keep you in control of your information. You can turn data sharing on or off in Settings at any time.
+            </div>
+          </div>
+          <div style="margin-top:auto">
+            <div class="ios-btn">Continue</div>
+            <div style="padding: calc(8px * var(--scale)) calc(24px * var(--scale)); text-align:center">
+              <span style="font-size:calc(12px * var(--scale)); color:var(--ios-gray1)">See how your data is managed...</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Informational screen about Apple\'s privacy practices. User just taps Continue.',
+      script: '"You\'ll see a screen about Data and Privacy with a hand icon. Just tap the blue Continue button to move on — nothing special needed here."',
+      tips: [
+        { type: 'blue', text: 'This is purely informational. No decision is made here.' },
+        { type: 'green', text: 'The hand/privacy icon appears throughout iOS whenever Apple is about to request personal data.' },
+      ]
+    }
+  },
+
+  {
+    id: 'faceid-intro',
+    name: 'Face ID Setup',
+    statusDark: true,
+    darkHome: true,
+    render() {
+      return `<div class="screen-inner s-faceid">
+        <div class="faceid-box">
+          <svg viewBox="0 0 100 120" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="3.5" stroke-linecap="round">
+            <ellipse cx="50" cy="48" rx="22" ry="26"/>
+            <path d="M35 75 Q50 88 65 75"/>
+            <circle cx="40" cy="44" r="4" fill="rgba(255,255,255,0.6)" stroke="none"/>
+            <circle cx="60" cy="44" r="4" fill="rgba(255,255,255,0.6)" stroke="none"/>
+            <path d="M43 56 Q50 62 57 56"/>
+          </svg>
+          <div class="faceid-scan"></div>
+        </div>
+        <div class="faceid-title">Set Up Face ID</div>
+        <div class="faceid-sub">You can use Face ID to unlock iPhone, make purchases, and sign in to apps.</div>
+        <button class="ios-btn" style="width:calc(100% - calc(32px * var(--scale))); margin-top: calc(24px * var(--scale))">Continue</button>
+        <button class="ios-btn text-only" style="color:rgba(255,255,255,0.5); margin-top: calc(4px * var(--scale))">Set Up Face ID Later</button>
+      </div>`;
+    },
+    notes: {
+      what: 'iPhone 12+ devices use Face ID instead of Touch ID. This introduces the feature before scanning.',
+      script: '"Next you\'ll see a screen about Face ID — that\'s the face recognition to unlock your phone. Tap Continue, then follow the circle to move your head slowly in a circle."',
+      tips: [
+        { type: 'blue', text: 'Face ID requires a clear view of the face — remove sunglasses, hats if they cause issues.' },
+        { type: 'orange', text: 'If Face ID fails to set up: skip for now and do it later in Settings > Face ID & Passcode.' },
+        { type: 'green', text: 'Face ID works with most glasses, hats, and partial face coverings. Masks may require passcode by default (iOS 15.4+ has mask support).' },
+        { type: 'blue', text: 'Requires two scans in a full circle. The second scan appears automatically after the first.' },
+      ]
+    }
+  },
+
+  {
+    id: 'faceid-scan',
+    name: 'Face ID Scan',
+    statusDark: true,
+    darkHome: true,
+    render() {
+      return `<div class="screen-inner" style="width:100%;height:100%;background:black;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div style="position:relative; width:calc(180px * var(--scale)); height:calc(180px * var(--scale)); margin-bottom: calc(24px * var(--scale))">
+          <svg viewBox="0 0 180 180" style="width:100%;height:100%">
+            <circle cx="90" cy="90" r="85" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
+            <circle cx="90" cy="90" r="85" fill="none" stroke="#007AFF" stroke-width="3"
+              stroke-dasharray="534" stroke-dashoffset="200"
+              stroke-linecap="round" transform="rotate(-90 90 90)">
+              <animateTransform attributeName="transform" type="rotate"
+                from="-90 90 90" to="270 90 90" dur="3s" repeatCount="indefinite"/>
+            </circle>
+            <text x="90" y="97" text-anchor="middle" fill="rgba(255,255,255,0.7)"
+              font-size="32" font-family="-apple-system">😊</text>
+          </svg>
+        </div>
+        <div style="font-size:calc(18px * var(--scale));font-weight:600;color:white;margin-bottom:8px">Move Your Head</div>
+        <div style="font-size:calc(13px * var(--scale));color:rgba(255,255,255,0.45);text-align:center;padding:0 calc(40px * var(--scale))">
+          Slowly move your head to complete the circle
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Active Face ID scanning. User moves their head in a circle while keeping face in the oval.',
+      script: '"Keep your face inside the circle and slowly tilt your head in a circular motion — like you\'re drawing a circle with your nose."',
+      tips: [
+        { type: 'blue', text: 'Phone should be held at eye level, arm\'s length away, not too close.' },
+        { type: 'orange', text: 'Too dark? Move to a brighter area. Face ID uses infrared but very low light can cause issues.' },
+        { type: 'orange', text: 'If they keep getting "Move iPhone Higher/Lower" — adjust the phone angle, not their face.' },
+        { type: 'green', text: 'After first scan completes it will immediately prompt for a second scan without explanation — normal.' },
+      ]
+    }
+  },
+
+  {
+    id: 'passcode',
+    name: 'Create Passcode',
+    statusDark: true,
+    darkHome: true,
+    render() {
+      return `<div class="screen-inner s-passcode" id="pc-screen">
+        <div class="pc-title">Create Passcode</div>
+        <div class="pc-sub">A passcode protects your data and is used to unlock iPhone.</div>
+        <div class="pc-dots" id="pc-dots">
+          <div class="pc-dot" id="dot0"></div>
+          <div class="pc-dot" id="dot1"></div>
+          <div class="pc-dot" id="dot2"></div>
+          <div class="pc-dot" id="dot3"></div>
+          <div class="pc-dot" id="dot4"></div>
+          <div class="pc-dot" id="dot5"></div>
+        </div>
+        <div class="pc-keypad">
+          ${[
+            ['1',''], ['2','ABC'], ['3','DEF'],
+            ['4','GHI'], ['5','JKL'], ['6','MNO'],
+            ['7','PQRS'], ['8','TUV'], ['9','WXYZ'],
+            ['',''], ['0',''], ['⌫','']
+          ].map(([n, l]) => `
+          <div class="pc-key${n===''?'':''} ${n===''?'blank':''}" onclick="pcTap('${n}')">
+            ${n ? `<div class="pc-key-n">${n}</div>${l?`<div class="pc-key-l">${l}</div>`:''}` : ''}
+          </div>`).join('')}
+        </div>
+        <button class="ios-btn text-only" style="color:rgba(255,255,255,0.4);margin-top:calc(16px * var(--scale))">Passcode Options</button>
+      </div>`;
+    },
+    notes: {
+      what: 'User creates a 6-digit numeric passcode. Used to unlock device and as backup when Face ID fails.',
+      script: '"Now you\'ll create your lock screen passcode — this is what you type to unlock your phone. Enter any 6-digit number you\'ll remember, and you\'ll need to confirm it once more."',
+      tips: [
+        { type: 'orange', text: 'Warn user: DON\'T use simple codes like 123456, 000000, or their birthday.' },
+        { type: 'orange', text: 'IMPORTANT: They must remember this code. If forgotten, device must be wiped. Write it down in a secure place.' },
+        { type: 'blue', text: '"Passcode Options" allows 4-digit, custom numeric, or alphanumeric — default 6-digit is recommended.' },
+        { type: 'green', text: 'User will enter it twice to confirm. If they mistype, it will ask them to re-enter.' },
+      ]
+    }
+  },
+
+  {
+    id: 'appsdata',
+    name: 'Apps & Data',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      const opts = [
+        { icon: '☁️', bg: '#5ac8fa', label: 'Restore from iCloud Backup', sub: 'Requires Apple ID and iCloud backup' },
+        { icon: '💻', bg: '#007AFF', label: 'Restore from Mac or PC', sub: 'Requires iTunes or Finder' },
+        { icon: '📱', bg: '#32ade6', label: 'Transfer Directly from iPhone', sub: 'Transfer wirelessly from nearby iPhone' },
+        { icon: '🤖', bg: '#34C759', label: 'Move Data from Android', sub: 'Use the Move to iOS app' },
+        { icon: '✨', bg: '#AF52DE', label: "Don't Transfer Apps & Data", sub: 'Start fresh with a clean iPhone' },
+      ];
+      return `<div class="screen-inner s-base bg-gray">
+        <div class="s-scroll">
+          <div style="padding: calc(20px * var(--scale)) calc(24px * var(--scale)) calc(8px * var(--scale)); text-align:center">
+            <div class="s-title">Apps &amp; Data</div>
+          </div>
+          <div class="ios-list" style="margin-top:4px">
+            ${opts.map(o => `
+            <div class="ios-row">
+              <div class="row-icon" style="background:${o.bg}">
+                <span>${o.icon}</span>
+              </div>
+              <div class="row-text">
+                <div class="row-title">${o.label}</div>
+                <div class="row-sub">${o.sub}</div>
+              </div>
+              <div class="row-chev">›</div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'User chooses how to populate the new iPhone — restore from backup, transfer, or start fresh.',
+      script: '"This screen asks how you want to set up the phone. If you have an iCloud backup from your old phone, tap \'Restore from iCloud Backup\'. If this is brand new, tap \'Don\'t Transfer Apps & Data\'."',
+      tips: [
+        { type: 'blue', text: 'iCloud Restore: requires Apple ID login and existing iCloud backup. Apps re-download over Wi-Fi.' },
+        { type: 'orange', text: 'Restore can take 30 min to several hours depending on backup size and internet speed.' },
+        { type: 'orange', text: 'After restore, some apps may need re-login (banking, email, etc.) — this is normal.' },
+        { type: 'green', text: 'If coming from Android: the "Move to iOS" app on their Android will generate a one-time code to enter here.' },
+        { type: 'blue', text: '"Don\'t Transfer" = clean slate. Use this for a test/work device or if no backup exists.' },
+      ]
+    }
+  },
+
+  {
+    id: 'appleid',
+    name: 'Apple ID Sign In',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner s-base bg-gray">
+        <div class="s-scroll">
+          <div class="s-center" style="padding-bottom:0">
+            <div class="s-icon">🍎</div>
+            <div class="s-title">Sign In with Your Apple ID</div>
+            <div class="s-body" style="margin-bottom:calc(16px * var(--scale))">Use your Apple ID to access the App Store, iCloud, and other Apple services.</div>
+          </div>
+          <div class="field-group">
+            <div class="field-row">
+              <div class="field-label">Email or Phone</div>
+              <div class="field-input">appleid@example.com</div>
+            </div>
+            <div class="field-row">
+              <div class="field-label">Password</div>
+              <div class="field-input">••••••••••</div>
+            </div>
+          </div>
+          <div class="ios-btn" style="margin-top:4px">Continue</div>
+          <div class="ios-list" style="margin-top:calc(16px * var(--scale))">
+            <div class="ios-row">
+              <div class="row-text"><div class="row-title" style="color:var(--ios-blue)">Forgot Password or Apple ID?</div></div>
+              <div class="row-chev">›</div>
+            </div>
+            <div class="ios-row">
+              <div class="row-text"><div class="row-title" style="color:var(--ios-blue)">Create a Free Apple ID</div></div>
+              <div class="row-chev">›</div>
+            </div>
+            <div class="ios-row">
+              <div class="row-text"><div class="row-title" style="color:var(--ios-blue)">Set Up Later in Settings</div></div>
+              <div class="row-chev">›</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Sign-in screen for Apple ID. Required for App Store, iCloud backups, and Find My iPhone.',
+      script: '"Now you need to sign in with your Apple ID — that\'s the email and password you use for the App Store. Go ahead and type your email address, then tap Continue and enter your password."',
+      tips: [
+        { type: 'orange', text: 'Two-Factor Authentication: after password, a 6-digit code is sent to their trusted device or phone number. They must enter it within a few minutes.' },
+        { type: 'orange', text: 'If they forgot their Apple ID password: use "Forgot Password" → apple.com/iforgot — this can take several minutes.' },
+        { type: 'blue', text: 'If the Apple ID has never been used on this device, a 2FA code will be sent to a trusted phone number.' },
+        { type: 'orange', text: 'Account locked? Happen after too many failed attempts. Go to iforgot.apple.com to unlock.' },
+        { type: 'green', text: 'If they don\'t have an Apple ID at all, use "Create a Free Apple ID" — they\'ll need a valid email address.' },
+      ]
+    }
+  },
+
+  {
+    id: '2fa',
+    name: 'Two-Factor Auth',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner s-base bg-white">
+        <div class="s-scroll">
+          <div class="s-center">
+            <div class="s-icon">🔐</div>
+            <div class="s-title">Two-Factor Authentication</div>
+            <div class="s-body">
+              Your Apple ID is protected with two-factor authentication. A verification code was sent to:<br><br>
+              <strong style="color:black">••• ••• 4821</strong><br><br>
+              Enter the verification code to confirm your identity.
+            </div>
+          </div>
+          <div style="display:flex;gap:calc(10px * var(--scale));justify-content:center;padding:calc(20px * var(--scale)) calc(24px * var(--scale))">
+            ${[0,1,2,3,4,5].map(i => `
+            <div style="width:calc(42px * var(--scale));height:calc(52px * var(--scale));
+              border:2px solid ${i===0?'var(--ios-blue)':'var(--ios-gray3)'};
+              border-radius:calc(8px * var(--scale));
+              display:flex;align-items:center;justify-content:center;
+              font-size:calc(24px * var(--scale));font-weight:500;color:black">
+              ${i===0?'_':''}
+            </div>`).join('')}
+          </div>
+          <div class="ios-btn text-only">Didn't get a code?</div>
+          <div class="ios-btn text-only" style="margin-top:0">Use a different phone number</div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'A 6-digit one-time code sent via SMS or to a trusted Apple device. Required to verify Apple ID ownership.',
+      script: '"You should be getting a text message right now with a 6-digit code — check your text messages and read me the number, or you can type it directly on the phone."',
+      tips: [
+        { type: 'orange', text: 'Code expires in about 10 minutes. If it expires, tap "Didn\'t get a code?" to resend.' },
+        { type: 'blue', text: 'If their trusted phone number is wrong or inaccessible, use "Use a different phone number" or account recovery at iforgot.apple.com.' },
+        { type: 'orange', text: 'If no code arrives: check that the phone number on file is correct in Apple ID settings. Sometimes carrier SMS blocks cause delays.' },
+        { type: 'green', text: 'If they have another Apple device logged in, the code may appear as a notification on that device instead of SMS.' },
+      ]
+    }
+  },
+
+  {
+    id: 'icloud',
+    name: 'iCloud Settings',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      const features = [
+        { icon: '📸', bg: '#FF375F', label: 'Photos', sub: 'Your entire photo library in iCloud' },
+        { icon: '📧', bg: '#5856D6', label: 'iCloud Mail', sub: 'Access mail on all your devices' },
+        { icon: '📞', bg: '#34C759', label: 'Contacts & Calendars', sub: 'Sync contacts, calendars, reminders' },
+        { icon: '🔑', bg: '#FF9F0A', label: 'Passwords & Keychain', sub: 'Access passwords on all devices' },
+        { icon: '📲', bg: '#007AFF', label: 'iCloud Backup', sub: 'Automatic daily backup over Wi-Fi' },
+        { icon: '📍', bg: '#32ADE6', label: 'Find My iPhone', sub: 'Locate or wipe iPhone if lost' },
+      ];
+      return `<div class="screen-inner s-base bg-gray">
+        <div class="s-scroll">
+          <div style="padding: calc(20px * var(--scale)) calc(24px * var(--scale)) calc(4px * var(--scale)); text-align:center">
+            <div class="s-icon">☁️</div>
+            <div class="s-title">iCloud</div>
+            <div class="s-body" style="margin-bottom:calc(8px * var(--scale))">Use iCloud to back up and sync your data across your Apple devices.</div>
+          </div>
+          ${features.map(f => `
+          <div class="icloud-feature">
+            <div class="icloud-icon" style="background:${f.bg}"><span>${f.icon}</span></div>
+            <div>
+              <div class="icloud-text">${f.label}</div>
+              <div class="icloud-sub">${f.sub}</div>
+            </div>
+          </div>`).join('')}
+          <div style="margin-top:calc(8px * var(--scale))">
+            <div class="ios-btn">Turn On iCloud</div>
+            <div class="ios-btn text-only">Skip For Now</div>
+          </div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Overview of iCloud features. User can enable iCloud (recommended) or skip.',
+      script: '"This is the iCloud setup screen — iCloud backs up your phone automatically and syncs your photos and contacts. I recommend tapping \'Turn On iCloud\'."',
+      tips: [
+        { type: 'blue', text: 'iCloud free tier = 5GB. If they have lots of photos/data, they may need iCloud+ (50GB = $0.99/mo).' },
+        { type: 'green', text: 'iCloud Backup = automatic daily backup when plugged in and on Wi-Fi. Critical for disaster recovery.' },
+        { type: 'orange', text: 'Find My iPhone should always be enabled — required for Activation Lock and device recovery if stolen.' },
+        { type: 'blue', text: 'Individual iCloud features can be toggled in Settings > [Name] > iCloud after setup.' },
+      ]
+    }
+  },
+
+  {
+    id: 'terms',
+    name: 'Terms & Conditions',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner s-base bg-gray">
+        <div style="padding: calc(20px * var(--scale)) calc(24px * var(--scale)) calc(8px * var(--scale)); text-align:center">
+          <div class="s-title" style="font-size:calc(22px * var(--scale))">Terms and Conditions</div>
+        </div>
+        <div class="terms-scroll">
+          <h3>APPLE INC. SOFTWARE LICENSE AGREEMENT</h3>
+          <p>PLEASE READ THIS SOFTWARE LICENSE AGREEMENT ("LICENSE") CAREFULLY BEFORE USING YOUR APPLE DEVICE OR DOWNLOADING THE SOFTWARE UPDATE.</p>
+          <h3>1. General</h3>
+          <p>The software, documentation and any fonts accompanying this License whether on disk, in read only memory, on any other media or in any other form (collectively the "Apple Software") are licensed, not sold, to you by Apple Inc. ("Apple") for use only under the terms of this License.</p>
+          <h3>2. Permitted License Uses and Restrictions</h3>
+          <p>This License allows you to install and use one copy of the Apple Software on a single Apple-branded computer or device at a time. This License does not allow the Apple Software to exist on more than one computer at a time.</p>
+          <h3>3. Privacy Policy</h3>
+          <p>Use of the Apple Software is subject to Apple's Privacy Policy. By using the Apple Software, you agree to be bound by Apple's Privacy Policy, which may be updated from time to time at apple.com/privacy.</p>
+          <p>Apple collects and uses your personal information to help improve its products, software, services, and overall user experience. This data is subject to Apple's Privacy Policy.</p>
+        </div>
+        <div class="ios-footer">
+          <div class="ios-btn">Agree</div>
+          <div class="ios-btn text-only">Disagree</div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Apple\'s Terms and Conditions. User must tap Agree to continue — cannot skip.',
+      script: '"There\'s a Terms and Conditions screen — you can scroll through it but you\'ll need to tap Agree at the bottom to continue."',
+      tips: [
+        { type: 'blue', text: 'This is mandatory — tapping Disagree returns to the previous screen.' },
+        { type: 'green', text: 'No workaround needed here — just tap Agree. It\'s a standard iOS requirement.' },
+      ]
+    }
+  },
+
+  {
+    id: 'expresssettings',
+    name: 'Express Settings',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      const settings = [
+        { label: 'Share iPhone Analytics', sub: 'Help improve Apple products and services', on: true },
+        { label: 'Share iCloud Analytics', sub: 'Improve iCloud and related services', on: true },
+        { label: 'Improve Siri & Dictation', sub: 'Allow Apple to review audio samples', on: false },
+        { label: 'True Tone Display', sub: 'Automatically adapt white balance', on: true },
+        { label: 'Appearance', sub: 'Choose Light or Dark mode', on: true },
+        { label: 'Location Services', sub: 'Allow apps to request your location', on: true },
+      ];
+      return `<div class="screen-inner s-base bg-gray">
+        <div class="s-scroll">
+          <div style="padding: calc(20px * var(--scale)) calc(24px * var(--scale)) calc(4px * var(--scale)); text-align:center">
+            <div class="s-title">Express Settings</div>
+            <div class="s-body" style="margin-bottom:calc(12px * var(--scale))">These settings are pre-configured for the best experience. You can change them at any time in Settings.</div>
+          </div>
+          <div class="ios-list" style="margin-top:0">
+            ${settings.map(s => `
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <div class="toggle-title">${s.label}</div>
+                <div class="toggle-sub">${s.sub}</div>
+              </div>
+              <div class="toggle-switch ${s.on?'':'off'}"></div>
+            </div>`).join('')}
+          </div>
+          <div style="margin-top:calc(8px * var(--scale))">
+            <div class="ios-btn">Continue with Express Settings</div>
+            <div class="ios-btn text-only">Customize Settings</div>
+          </div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Batch configuration of common settings. "Continue" accepts Apple\'s recommended defaults.',
+      script: '"This screen shows a bunch of settings already turned on — just tap \'Continue with Express Settings\' to accept them. You can always change these later."',
+      tips: [
+        { type: 'blue', text: 'Express Settings uses Apple\'s recommended defaults. Most users should just tap Continue.' },
+        { type: 'green', text: 'Location Services: strongly recommend leaving ON — needed for Maps, Find My iPhone, weather, etc.' },
+        { type: 'blue', text: 'Analytics data is anonymized and helps improve iOS. Leaving it on is fine for most users.' },
+        { type: 'orange', text: 'Privacy-conscious users may want to use "Customize Settings" to disable analytics — takes a few extra taps.' },
+      ]
+    }
+  },
+
+  {
+    id: 'screentime',
+    name: 'Screen Time',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner s-base bg-white">
+        <div class="s-scroll">
+          <div class="s-center">
+            <div class="s-icon">📊</div>
+            <div class="s-title">Screen Time</div>
+            <div class="s-body">
+              Get a weekly report with insights about your iPhone usage. Set daily limits for app categories, schedule downtime, and manage content restrictions.
+            </div>
+            <div style="margin-top: calc(20px * var(--scale)); background:var(--ios-bg); border-radius: calc(14px * var(--scale)); padding: calc(16px * var(--scale)); width:100%; text-align:left">
+              <div style="font-size:calc(13px * var(--scale));font-weight:700;color:black;margin-bottom:8px">INCLUDES</div>
+              ${['App Usage Reports','App Limits','Communication Limits','Downtime Scheduling','Content &amp; Privacy Restrictions'].map(f =>`
+              <div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:calc(14px * var(--scale));color:rgba(0,0,0,0.7)">
+                <span style="color:var(--ios-green);font-weight:700">✓</span>${f}
+              </div>`).join('')}
+            </div>
+          </div>
+          <div class="ios-btn" style="margin-top:0">Continue</div>
+          <div class="ios-btn text-only">Not Now</div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Screen Time tracks app usage and can limit screen time. Optional feature.',
+      script: '"Screen Time helps track how much you use your phone. You can set it up now or skip it — tap \'Not Now\' if you want to skip, or Continue to set it up."',
+      tips: [
+        { type: 'blue', text: 'If this is a kid\'s phone, recommend setting up Screen Time with a separate passcode from the device passcode.' },
+        { type: 'green', text: 'Can always be set up or adjusted in Settings > Screen Time.' },
+        { type: 'orange', text: 'If Screen Time passcode is forgotten, it requires Apple ID to reset. Make sure they know this before setting a passcode.' },
+      ]
+    }
+  },
+
+  {
+    id: 'siri',
+    name: 'Siri Setup',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner s-base bg-white">
+        <div class="s-scroll">
+          <div class="s-center">
+            <div style="width:calc(90px * var(--scale));height:calc(90px * var(--scale));
+              background:linear-gradient(135deg,#5e5ce6,#007AFF,#32ade6);
+              border-radius:50%;display:flex;align-items:center;justify-content:center;
+              margin-bottom:calc(20px * var(--scale));font-size:calc(44px * var(--scale))">
+              🎙️
+            </div>
+            <div class="s-title">Set Up Siri</div>
+            <div class="s-body">
+              Use your voice to send messages, check the weather, set reminders, and more. Siri also suggests shortcuts based on your usage patterns.
+            </div>
+          </div>
+          <div class="ios-list" style="margin-top: calc(16px * var(--scale))">
+            <div class="ios-row">
+              <div class="row-text">
+                <div class="row-title">Use Siri</div>
+                <div class="row-sub">Say "Hey Siri" or hold the Side Button</div>
+              </div>
+              <div class="row-chev">›</div>
+            </div>
+            <div class="ios-row">
+              <div class="row-text" style="color:var(--ios-blue)">
+                <div class="row-title" style="color:var(--ios-blue)">Set Up Later in Settings</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Sets up Siri voice assistant. User can enable Hey Siri and train it to their voice.',
+      script: '"This is Siri setup — Apple\'s voice assistant. Tap \'Use Siri\' if they want to use it, or \'Set Up Later\' to skip. If they set it up, they\'ll need to say a few phrases to train it."',
+      tips: [
+        { type: 'blue', text: 'If enabling Hey Siri: user will be asked to say 5 phrases to train the voice model.' },
+        { type: 'green', text: 'Siri can be enabled/disabled anytime in Settings > Siri & Search.' },
+        { type: 'orange', text: 'If user has a heavy accent or speech impediment: Hey Siri may not recognize them initially — it improves with use.' },
+      ]
+    }
+  },
+
+  {
+    id: 'appearance',
+    name: 'Appearance',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner s-base bg-white">
+        <div class="s-scroll">
+          <div style="padding: calc(20px * var(--scale)) calc(24px * var(--scale)) calc(8px * var(--scale)); text-align:center">
+            <div class="s-title">Display &amp; Text Size</div>
+            <div class="s-body">Choose the appearance for your iPhone. You can change this at any time in Settings.</div>
+          </div>
+          <div class="appearance-options">
+            <div class="appear-option selected">
+              <div class="appear-preview">
+                <div class="appear-preview-light">
+                  <div class="appear-bar blue"></div>
+                  <div class="appear-bar gray-l"></div>
+                  <div class="appear-bar gray-l2"></div>
+                  <div class="appear-bar gray-l"></div>
+                  <div style="display:flex;gap:6px;margin-top:4px">
+                    <div class="appear-circle" style="width:18px;height:18px"></div>
+                    <div style="flex:1">
+                      <div class="appear-bar gray-l" style="margin-bottom:3px;width:100%"></div>
+                      <div class="appear-bar gray-l2" style="width:100%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="appear-label">Light</div>
+              <div class="appear-check">✓</div>
+            </div>
+            <div class="appear-option">
+              <div class="appear-preview">
+                <div class="appear-preview-dark">
+                  <div class="appear-bar blue"></div>
+                  <div class="appear-bar gray-d"></div>
+                  <div class="appear-bar gray-d2"></div>
+                  <div class="appear-bar gray-d"></div>
+                  <div style="display:flex;gap:6px;margin-top:4px">
+                    <div class="appear-circle" style="width:18px;height:18px"></div>
+                    <div style="flex:1">
+                      <div class="appear-bar gray-d" style="margin-bottom:3px;width:100%"></div>
+                      <div class="appear-bar gray-d2" style="width:100%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="appear-label">Dark</div>
+            </div>
+          </div>
+          <div style="margin-top:calc(20px * var(--scale))">
+            <div class="ios-btn">Continue</div>
+          </div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'User chooses between Light and Dark mode for the iPhone interface.',
+      script: '"Choose how you want the phone to look — Light mode is the classic white look, Dark mode is easier on the eyes at night. Tap whichever you prefer, then Continue."',
+      tips: [
+        { type: 'blue', text: 'Can be changed anytime in Settings > Display & Brightness, or via Control Center.' },
+        { type: 'green', text: 'Users can set Dark mode to turn on automatically at sunset or on a schedule.' },
+        { type: 'blue', text: 'Battery tip: Dark mode saves battery on OLED iPhones (iPhone X and newer).' },
+      ]
+    }
+  },
+
+  {
+    id: 'homescreen',
+    name: 'Home Screen Layout',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner s-base bg-white">
+        <div class="s-scroll">
+          <div class="s-center">
+            <div class="s-title">Home Screen</div>
+            <div class="s-body" style="margin-bottom:calc(24px * var(--scale))">Choose how you want to organize your Home Screen.</div>
+          </div>
+          <div class="ios-list" style="margin-top:0">
+            <div class="ios-row" style="align-items:flex-start;padding: calc(14px * var(--scale)) calc(16px * var(--scale))">
+              <div class="row-icon" style="background:#007AFF;margin-top:2px;font-size:calc(14px * var(--scale))">📱</div>
+              <div class="row-text">
+                <div class="row-title">Keep Current Layout</div>
+                <div class="row-sub" style="line-height:1.4">All apps appear on your Home Screen pages.</div>
+              </div>
+              <div class="row-check">✓</div>
+            </div>
+            <div class="ios-row" style="align-items:flex-start;padding: calc(14px * var(--scale)) calc(16px * var(--scale))">
+              <div class="row-icon" style="background:#5856D6;margin-top:2px;font-size:calc(14px * var(--scale))">📂</div>
+              <div class="row-text">
+                <div class="row-title">Use App Library Only</div>
+                <div class="row-sub" style="line-height:1.4">Keep only default apps on your Home Screen. All apps are in App Library.</div>
+              </div>
+            </div>
+          </div>
+          <div class="ios-btn" style="margin-top:calc(16px * var(--scale))">Continue</div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Chooses whether apps auto-organize to App Library, or display on Home Screen pages like traditional iOS.',
+      script: '"This screen asks how to organize your apps. \'Keep Current Layout\' shows all apps on your home screen like before. \'Use App Library Only\' keeps your home screen clean with just default apps. Pick whichever you prefer."',
+      tips: [
+        { type: 'blue', text: 'App Library: all apps accessible via swipe right on last home screen page. iOS 14+.' },
+        { type: 'green', text: 'Can be changed in Settings > Home Screen & App Library.' },
+        { type: 'blue', text: 'Tech recommendation: "Keep Current Layout" is simpler for most users less familiar with App Library.' },
+      ]
+    }
+  },
+
+  {
+    id: 'welcome',
+    name: 'Welcome to iPhone',
+    statusDark: true,
+    darkHome: true,
+    render() {
+      return `<div class="screen-inner s-welcome">
+        <div class="welcome-glow"></div>
+        <div class="welcome-logo">📱</div>
+        <div class="welcome-title">Welcome to iPhone</div>
+        <div class="welcome-sub">You're all set up and ready to go.</div>
+        <div style="position:absolute;bottom:calc(55px * var(--scale));left:calc(16px * var(--scale));right:calc(16px * var(--scale));z-index:1">
+          <button class="welcome-btn">Get Started</button>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'iOS setup is complete. The phone lands on the home screen. Next step is installing Company Portal for work enrollment.',
+      script: '"Great — tap \'Get Started\'. Your phone is set up! Now we need to install one more app called Company Portal so your work apps can be pushed to the phone."',
+      tips: [
+        { type: 'blue', text: 'A few system permission prompts may pop up immediately (notifications, Siri, etc.) — just tap Allow or Later and keep going.' },
+        { type: 'orange', text: 'If restoring from iCloud backup: apps will re-download in the background. Company Portal enrollment should still proceed.' },
+        { type: 'green', text: 'Make sure the phone is still on Wi-Fi before starting Company Portal enrollment.' },
+      ]
+    }
+  },
+
+  // ── COMPANY PORTAL / MDM ENROLLMENT ──────────────────────────────────────
+
+  {
+    id: 'cp-homescreen',
+    name: 'Company Portal on Home Screen',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      const apps = [
+        { icon: '📷', label: 'Camera',   color: '#1c1c1e' },
+        { icon: '⚙️', label: 'Settings', color: '#636366' },
+        { icon: '🗺️', label: 'Maps',     color: '#34c759' },
+        { icon: '📱', label: 'Phone',    color: '#34c759' },
+        { icon: '🏢', label: 'Portal',   color: '#0078d4', highlight: true },
+        { icon: '📸', label: 'Photos',   color: '#ff9f0a' },
+        { icon: '🎵', label: 'Music',    color: '#ff375f' },
+        { icon: '🧭', label: 'Safari',   color: '#007aff' },
+        { icon: '📅', label: 'Calendar', color: '#ff3b30' },
+        { icon: '🕐', label: 'Clock',    color: '#1c1c1e' },
+        { icon: '🔔', label: 'Reminders',color: '#ff9f0a' },
+        { icon: '📝', label: 'Notes',    color: '#ffd60a' },
+      ];
+      return `<div class="screen-inner" style="width:100%;height:100%;
+        background:linear-gradient(175deg,#1a3a6b 0%,#0d1b3e 100%);
+        padding:calc(59px * var(--scale)) calc(8px * var(--scale)) calc(90px * var(--scale))">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:calc(16px * var(--scale));padding:calc(12px * var(--scale)) calc(8px * var(--scale))">
+          ${apps.map(a => `
+          <div ${a.highlight ? 'data-tap="true"' : ''}
+            class="${a.highlight ? 'app-icon-tappable' : ''}"
+            style="display:flex;flex-direction:column;align-items:center;gap:calc(4px * var(--scale))">
+            <div class="${a.highlight ? 'app-icon-pulse' : ''}"
+              style="width:calc(60px * var(--scale));height:calc(60px * var(--scale));
+              background:${a.color};border-radius:calc(13px * var(--scale));
+              display:flex;align-items:center;justify-content:center;
+              font-size:calc(28px * var(--scale));position:relative;">
+              <span>${a.icon}</span>
+              ${a.highlight ? `<div style="position:absolute;top:calc(-8px * var(--scale));right:calc(-8px * var(--scale));
+                background:#ff3b30;border-radius:50%;width:calc(18px * var(--scale));height:calc(18px * var(--scale));
+                display:flex;align-items:center;justify-content:center;
+                font-size:calc(10px * var(--scale));color:white;font-weight:700;
+                border:calc(2px * var(--scale)) solid white">!</div>` : ''}
+            </div>
+            <div style="font-size:calc(11px * var(--scale));color:white;text-align:center;
+              text-shadow:0 1px 2px rgba(0,0,0,0.5);
+              ${a.highlight ? 'font-weight:700;' : ''}">${a.label}</div>
+          </div>`).join('')}
+        </div>
+        <div style="position:absolute;bottom:calc(34px * var(--scale));left:0;right:0;
+          display:flex;justify-content:center;gap:calc(20px * var(--scale))">
+          ${['📞','✉️','🌐','🎵'].map(ic => `
+          <div style="width:calc(60px * var(--scale));height:calc(60px * var(--scale));
+            background:rgba(255,255,255,0.15);border-radius:calc(13px * var(--scale));
+            display:flex;align-items:center;justify-content:center;font-size:calc(28px * var(--scale))">
+            ${ic}
+          </div>`).join('')}
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Because this device is enrolled via Apple Configurator / Apple Business Manager with Intune, Company Portal is automatically pushed to the home screen — no App Store needed.',
+      script: '"On the home screen you should see an app called Company Portal — it has a blue icon that looks like a building. It should already be there. Tap it to open it."',
+      tips: [
+        { type: 'green', text: 'Apple Configurator / ABM supervised enrollment pushes Company Portal silently — the user never visits the App Store for it.' },
+        { type: 'orange', text: 'If Company Portal is NOT on the home screen: the device may not have fully completed supervised enrollment. Check in Apple Configurator or ABM that the device shows as enrolled.' },
+        { type: 'orange', text: 'App showing a loading spinner instead of opening? Wait for it to fully download — Intune is still pushing it. Usually resolves within 1-2 min of Wi-Fi connection.' },
+        { type: 'blue', text: 'The red badge (!) on the Company Portal icon means Intune has a pending action waiting — this is expected and will clear after sign-in.' },
+        { type: 'blue', text: 'Supervised enrollment also means the device is managed from the start: passcode policies and restrictions may already be in effect.' },
+      ]
+    }
+  },
+
+  {
+    id: 'cp-open',
+    name: 'Open Company Portal',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner" style="width:100%;height:100%;background:white;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;
+        padding: calc(59px * var(--scale)) calc(24px * var(--scale)) calc(34px * var(--scale));
+        gap:calc(12px * var(--scale))">
+        <div style="width:calc(90px * var(--scale));height:calc(90px * var(--scale));
+          background:linear-gradient(135deg,#0078d4,#00b4d8);
+          border-radius:calc(20px * var(--scale));display:flex;align-items:center;
+          justify-content:center;font-size:calc(46px * var(--scale));
+          box-shadow:0 8px 24px rgba(0,120,212,0.35)">🏢</div>
+        <div style="font-size:calc(24px * var(--scale));font-weight:700;color:black;text-align:center">
+          Intune Company Portal
+        </div>
+        <div style="font-size:calc(14px * var(--scale));color:var(--ios-gray1);text-align:center;line-height:1.5;padding:0 calc(10px * var(--scale))">
+          Access company resources and keep your device compliant with your organization's policies.
+        </div>
+        <div style="height:calc(20px * var(--scale))"></div>
+        <button style="background:#0078d4;color:white;border:none;
+          border-radius:calc(14px * var(--scale));padding:calc(16px * var(--scale)) calc(40px * var(--scale));
+          font-size:calc(17px * var(--scale));font-weight:600;font-family:inherit;cursor:pointer;
+          width:100%">Sign In</button>
+        <div style="font-size:calc(13px * var(--scale));color:#0078d4;margin-top:calc(4px * var(--scale))">
+          Sign in with a certificate
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'The Company Portal welcome screen after the app opens for the first time.',
+      script: '"Once it downloads, tap Open or find the Company Portal app on your home screen and open it. You\'ll see a screen with a blue Sign In button — go ahead and tap that."',
+      tips: [
+        { type: 'blue', text: 'If the app asks for notification permissions when opening: tap Allow.' },
+        { type: 'orange', text: 'App crashes on open? Force-close and reopen. If it keeps crashing, delete and reinstall from App Store.' },
+        { type: 'green', text: 'The app may take a moment to load on first launch.' },
+      ]
+    }
+  },
+
+  {
+    id: 'cp-signin',
+    name: 'Company Portal Sign In',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner" style="width:100%;height:100%;background:#f3f2f1;
+        display:flex;flex-direction:column;
+        padding:calc(59px * var(--scale)) 0 calc(34px * var(--scale))">
+        <div style="background:white;padding:calc(16px * var(--scale)) calc(20px * var(--scale));
+          border-bottom:1px solid #edebe9;display:flex;align-items:center;gap:10px">
+          <div style="color:#0078d4;font-size:calc(22px * var(--scale));font-weight:700">Microsoft</div>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:calc(24px * var(--scale)) calc(20px * var(--scale))">
+          <div style="font-size:calc(20px * var(--scale));font-weight:600;color:#201f1e;margin-bottom:calc(8px * var(--scale))">Sign in</div>
+          <div style="font-size:calc(14px * var(--scale));color:#605e5c;margin-bottom:calc(20px * var(--scale))">
+            Use your work or school account
+          </div>
+          <div style="background:white;border:1px solid #8a8886;border-radius:4px;
+            padding:calc(10px * var(--scale)) calc(12px * var(--scale));margin-bottom:calc(16px * var(--scale))">
+            <div style="font-size:calc(11px * var(--scale));color:#605e5c;margin-bottom:2px">Email, phone, or Skype</div>
+            <div style="font-size:calc(15px * var(--scale));color:#a19f9d">name@varay.com</div>
+          </div>
+          <div style="font-size:calc(13px * var(--scale));color:#605e5c;margin-bottom:calc(20px * var(--scale))">
+            No account? <span style="color:#0078d4">Create one!</span>
+          </div>
+          <button style="background:#0078d4;color:white;border:none;border-radius:4px;
+            padding:calc(10px * var(--scale)) calc(20px * var(--scale));
+            font-size:calc(15px * var(--scale));font-weight:600;font-family:inherit;cursor:pointer;
+            width:100%;margin-bottom:calc(10px * var(--scale))">Next</button>
+          <div style="text-align:center;font-size:calc(13px * var(--scale));color:#0078d4;margin-top:calc(8px * var(--scale))">
+            Sign-in options
+          </div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Microsoft sign-in page. User enters their work email address (the one your org uses for Microsoft 365).',
+      script: '"You\'ll see a Microsoft sign-in screen. Type your work email address — that\'s your [company] email, like name@varay.com — then tap Next."',
+      tips: [
+        { type: 'blue', text: 'Email format is usually firstname.lastname@varay.com or first initial + last name.' },
+        { type: 'orange', text: 'Wrong email domain? The org domain must match what\'s configured in Intune/Azure AD.' },
+        { type: 'orange', text: '"Account does not exist" error: verify spelling, or check if the account has been created in Azure AD yet.' },
+        { type: 'green', text: 'If the org uses SSO or a custom domain, the page may redirect to a company-branded login page — that\'s normal.' },
+      ]
+    }
+  },
+
+  {
+    id: 'cp-mfa',
+    name: 'Work MFA / Password',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner" style="width:100%;height:100%;background:#f3f2f1;
+        display:flex;flex-direction:column;
+        padding:calc(59px * var(--scale)) 0 calc(34px * var(--scale))">
+        <div style="background:white;padding:calc(16px * var(--scale)) calc(20px * var(--scale));
+          border-bottom:1px solid #edebe9;display:flex;align-items:center;gap:10px">
+          <div style="color:#0078d4;font-size:calc(22px * var(--scale));font-weight:700">Microsoft</div>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:calc(24px * var(--scale)) calc(20px * var(--scale))">
+          <div style="font-size:calc(13px * var(--scale));color:#605e5c;margin-bottom:calc(4px * var(--scale))">name@varay.com</div>
+          <div style="font-size:calc(20px * var(--scale));font-weight:600;color:#201f1e;margin-bottom:calc(16px * var(--scale))">Enter password</div>
+          <div style="background:white;border:1px solid #8a8886;border-radius:4px;
+            padding:calc(10px * var(--scale)) calc(12px * var(--scale));margin-bottom:calc(16px * var(--scale));
+            display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-size:calc(11px * var(--scale));color:#605e5c;margin-bottom:2px">Password</div>
+              <div style="font-size:calc(15px * var(--scale));color:#201f1e;letter-spacing:3px">••••••••</div>
+            </div>
+            <span style="font-size:calc(18px * var(--scale))">👁</span>
+          </div>
+          <div style="font-size:calc(13px * var(--scale));color:#0078d4;margin-bottom:calc(20px * var(--scale))">
+            Forgot my password
+          </div>
+          <button style="background:#0078d4;color:white;border:none;border-radius:4px;
+            padding:calc(10px * var(--scale)) calc(20px * var(--scale));
+            font-size:calc(15px * var(--scale));font-weight:600;font-family:inherit;cursor:pointer;
+            width:100%;margin-bottom:calc(12px * var(--scale))">Sign in</button>
+          <div style="background:white;border:1px solid #8a8886;border-radius:4px;
+            padding:calc(10px * var(--scale)) calc(20px * var(--scale));text-align:center;
+            font-size:calc(14px * var(--scale));color:#201f1e;cursor:pointer">
+            Sign in with Windows Hello or a security key
+          </div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'User enters their Microsoft 365 / work account password. MFA prompt typically follows.',
+      script: '"Now type your work account password and tap Sign In. After that you\'ll probably get a text or app notification to approve the login."',
+      tips: [
+        { type: 'orange', text: 'Temporary/first-time passwords must be changed before enrollment will complete. Azure AD will force a reset.' },
+        { type: 'blue', text: 'After password, Microsoft Authenticator MFA prompt is common — user taps Approve in the Authenticator app on another device, or enters a code.' },
+        { type: 'orange', text: 'Account locked? Requires IT admin to unlock in Azure AD / Microsoft 365 admin center.' },
+        { type: 'green', text: 'If the user has never logged into Microsoft 365 before, they may be prompted to set up MFA at this point — walk them through it.' },
+      ]
+    }
+  },
+
+  {
+    id: 'cp-enroll',
+    name: 'Device Enrollment',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner s-base bg-gray">
+        <div class="s-scroll">
+          <div class="s-center" style="padding-bottom:0">
+            <div style="width:calc(70px * var(--scale));height:calc(70px * var(--scale));
+              background:linear-gradient(135deg,#0078d4,#00b4d8);border-radius:50%;
+              display:flex;align-items:center;justify-content:center;
+              font-size:calc(34px * var(--scale));margin-bottom:calc(16px * var(--scale))">🔒</div>
+            <div class="s-title" style="font-size:calc(22px * var(--scale))">Allow Device Management?</div>
+            <div class="s-body" style="margin-bottom:calc(16px * var(--scale))">
+              <strong style="color:black">Varay</strong> needs to manage this device to give you access to company resources. Your organization can:
+            </div>
+          </div>
+          <div style="background:white;border-radius:calc(12px * var(--scale));margin:0 calc(16px * var(--scale)) calc(12px * var(--scale));overflow:hidden">
+            ${[
+              ['✅','See device information (model, OS version, serial number)'],
+              ['✅','Enforce PIN and security policies'],
+              ['✅','Install required apps remotely'],
+              ['✅','Remotely wipe device if reported lost/stolen'],
+              ['❌','See personal photos, messages, or browsing history'],
+              ['❌','Track your location'],
+            ].map(([icon,text]) => `
+            <div style="display:flex;align-items:flex-start;gap:10px;
+              padding:calc(10px * var(--scale)) calc(14px * var(--scale));
+              border-bottom:0.5px solid rgba(60,60,67,0.15);font-size:calc(13px * var(--scale));color:#333;line-height:1.4">
+              <span>${icon}</span><span>${text}</span>
+            </div>`).join('')}
+          </div>
+          <button class="ios-btn" style="margin-top:calc(4px * var(--scale))">Allow</button>
+          <div class="ios-btn text-only">More Information</div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'iOS system prompt asking the user to allow the MDM (Mobile Device Management) profile from your organization.',
+      script: '"You\'ll see a screen asking if you want to allow device management. This is how we push your work apps to the phone. Go ahead and tap Allow — this is required for work access."',
+      tips: [
+        { type: 'orange', text: 'User MUST tap Allow here. Tapping Cancel will block work app enrollment.' },
+        { type: 'blue', text: 'MDM gives IT visibility into device compliance (OS version, encryption) but NOT personal content.' },
+        { type: 'orange', text: 'After tapping Allow, iOS will show a second native prompt to install a Management Profile — they must tap Install on that too (next screen).' },
+        { type: 'green', text: 'If the user is concerned about privacy: the ❌ items on this screen are exactly what Intune cannot see.' },
+      ]
+    }
+  },
+
+  {
+    id: 'cp-profile',
+    name: 'Install MDM Profile',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner s-base bg-gray">
+        <div class="s-scroll">
+          <div style="padding:calc(20px * var(--scale)) calc(24px * var(--scale)) calc(8px * var(--scale));text-align:center">
+            <div style="font-size:calc(22px * var(--scale));font-weight:700;color:black;margin-bottom:calc(8px * var(--scale))">Install Profile</div>
+            <div style="font-size:calc(14px * var(--scale));color:var(--ios-gray1)">Varay Management Profile</div>
+          </div>
+          <div style="background:#fff8e1;border:1px solid #ffd54f;border-radius:calc(10px * var(--scale));
+            margin:0 calc(16px * var(--scale)) calc(12px * var(--scale));
+            padding:calc(12px * var(--scale)) calc(14px * var(--scale));
+            display:flex;align-items:flex-start;gap:8px">
+            <span>⚠️</span>
+            <div style="font-size:calc(13px * var(--scale));color:#5d4037;line-height:1.45">
+              Installing this profile will allow Varay IT to manage your iPhone. Review the profile details below.
+            </div>
+          </div>
+          <div class="ios-list" style="margin-top:0">
+            <div class="ios-row" style="flex-direction:column;align-items:flex-start;gap:2px">
+              <div style="font-size:calc(13px * var(--scale));color:var(--ios-gray1)">Signed by</div>
+              <div class="row-title">Varay IT</div>
+            </div>
+            <div class="ios-row" style="flex-direction:column;align-items:flex-start;gap:2px">
+              <div style="font-size:calc(13px * var(--scale));color:var(--ios-gray1)">Contains</div>
+              <div class="row-title">MDM enrollment, Wi-Fi, Email config</div>
+            </div>
+            <div class="ios-row" style="flex-direction:column;align-items:flex-start;gap:2px">
+              <div style="font-size:calc(13px * var(--scale));color:var(--ios-gray1)">Received from</div>
+              <div class="row-title">Company Portal</div>
+            </div>
+          </div>
+          <div style="margin-top:calc(12px * var(--scale))">
+            <div class="ios-btn">Install</div>
+            <div class="ios-btn text-only" style="color:var(--ios-red)">Cancel</div>
+          </div>
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'iOS native "Install Profile" dialog. A second confirmation required by iOS to actually install the MDM configuration profile.',
+      script: '"Now you should see an Install Profile screen — this is iPhone asking one more time to confirm. Tap the blue Install button, then tap Install again on the warning popup."',
+      tips: [
+        { type: 'orange', text: 'iOS will show a second confirmation popup after tapping Install — user must tap Install again on that popup too (two taps total).' },
+        { type: 'orange', text: 'Profile installation requires the device passcode. iOS may prompt for it at this step.' },
+        { type: 'blue', text: 'If the profile fails to install with "Unable to download profile" — check internet connection and try again from Company Portal.' },
+        { type: 'green', text: 'Installed profiles are visible (and removable) in Settings > General > VPN & Device Management.' },
+      ]
+    }
+  },
+
+  {
+    id: 'cp-enrolling',
+    name: 'Enrolling Device',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner" style="width:100%;height:100%;background:white;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;
+        padding:calc(59px * var(--scale)) calc(24px * var(--scale)) calc(34px * var(--scale));
+        gap:calc(16px * var(--scale));text-align:center">
+        <div style="width:calc(70px * var(--scale));height:calc(70px * var(--scale));
+          background:linear-gradient(135deg,#0078d4,#00b4d8);border-radius:50%;
+          display:flex;align-items:center;justify-content:center;font-size:calc(34px * var(--scale))">🏢</div>
+        <div style="font-size:calc(20px * var(--scale));font-weight:700;color:#201f1e">Setting Up Your Device</div>
+        <div style="font-size:calc(14px * var(--scale));color:#605e5c;line-height:1.5">
+          Checking compliance and installing required apps. This may take a few minutes.
+        </div>
+        <div style="width:calc(200px * var(--scale));margin-top:calc(8px * var(--scale))">
+          ${['Verifying identity','Checking compliance','Registering device','Applying policies'].map((step, i) => `
+          <div style="display:flex;align-items:center;gap:calc(10px * var(--scale));
+            padding:calc(8px * var(--scale)) 0;
+            border-bottom:${i<3?'0.5px solid #edebe9':'none'}">
+            <div style="width:calc(20px * var(--scale));height:calc(20px * var(--scale));
+              border-radius:50%;background:${i<2?'#107c10':i===2?'#0078d4':'#edebe9'};
+              display:flex;align-items:center;justify-content:center;
+              font-size:calc(11px * var(--scale));color:white;flex-shrink:0">
+              ${i<2?'✓':i===2?'…':''}
+            </div>
+            <div style="font-size:calc(13px * var(--scale));color:${i<2?'#107c10':i===2?'#0078d4':'#a19f9d'}">${step}</div>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'Company Portal enrolls the device with Intune, checks compliance, and begins deploying policies. This screen shows while enrollment runs.',
+      script: '"You\'ll see a screen saying it\'s setting up your device — this part runs automatically, just give it a minute or two."',
+      tips: [
+        { type: 'blue', text: 'This step contacts Microsoft/Intune servers. Requires active internet.' },
+        { type: 'orange', text: 'If this spins more than 5 minutes: check internet, then force-close Company Portal and reopen — enrollment often resumes.' },
+        { type: 'orange', text: 'Compliance failure here usually means device OS is too old. Check minimum OS version in Intune policy.' },
+        { type: 'green', text: 'Enrollment is complete when Company Portal shows a checkmark or "You\'re all set!" message.' },
+      ]
+    }
+  },
+
+  {
+    id: 'cp-complete',
+    name: 'Enrollment Complete',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      return `<div class="screen-inner" style="width:100%;height:100%;background:white;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;
+        padding:calc(59px * var(--scale)) calc(24px * var(--scale)) calc(34px * var(--scale));
+        gap:calc(12px * var(--scale));text-align:center">
+        <div style="width:calc(80px * var(--scale));height:calc(80px * var(--scale));
+          background:#107c10;border-radius:50%;display:flex;align-items:center;
+          justify-content:center;font-size:calc(40px * var(--scale))">✓</div>
+        <div style="font-size:calc(22px * var(--scale));font-weight:700;color:#201f1e">You're All Set!</div>
+        <div style="font-size:calc(14px * var(--scale));color:#605e5c;line-height:1.6;max-width:calc(280px * var(--scale))">
+          Your device is enrolled and compliant. Work apps are being installed and will appear on your home screen shortly.
+        </div>
+        <div style="background:#f3f9f3;border:1px solid #a9d3a9;border-radius:calc(10px * var(--scale));
+          padding:calc(14px * var(--scale));width:100%;text-align:left;margin-top:calc(8px * var(--scale))">
+          ${['Work email (Outlook)','Teams','SharePoint / OneDrive','Required security apps'].map(app => `
+          <div style="display:flex;align-items:center;gap:8px;padding:calc(5px * var(--scale)) 0;
+            font-size:calc(13px * var(--scale));color:#107c10">
+            <span>↓</span>${app} <span style="color:var(--ios-gray1);margin-left:auto">Queued…</span>
+          </div>`).join('')}
+        </div>
+        <button style="background:#0078d4;color:white;border:none;border-radius:calc(12px * var(--scale));
+          padding:calc(14px * var(--scale));font-size:calc(16px * var(--scale));font-weight:600;
+          font-family:inherit;cursor:pointer;width:100%;margin-top:calc(8px * var(--scale))">Done</button>
+      </div>`;
+    },
+    notes: {
+      what: 'Enrollment succeeded. Intune is now pushing required apps to the device. Apps will appear on the home screen as they download.',
+      script: '"You should see a green checkmark that says You\'re All Set! Your work apps are installing now — they\'ll pop up on your home screen one by one over the next few minutes."',
+      tips: [
+        { type: 'blue', text: 'App installs happen silently in the background. User doesn\'t need to do anything — they just appear.' },
+        { type: 'orange', text: 'Apps show a loading bar icon on the home screen while downloading. This is normal.' },
+        { type: 'orange', text: 'If required apps don\'t appear within 15 min: open Company Portal > tap Devices > tap the device > tap Check Status to force a sync.' },
+        { type: 'green', text: 'After apps install, user may need to sign into each app (Outlook, Teams, etc.) with their work credentials the first time.' },
+      ]
+    }
+  },
+
+  {
+    id: 'home-apps',
+    name: 'Apps Populating',
+    statusDark: false,
+    darkHome: false,
+    render() {
+      const apps = [
+        { icon: '📧', label: 'Outlook', color: '#0078d4', loading: false },
+        { icon: '💬', label: 'Teams', color: '#5b5ea6', loading: false },
+        { icon: '🔷', label: 'OneDrive', color: '#0078d4', loading: true, pct: 72 },
+        { icon: '📋', label: 'SharePoint', color: '#038387', loading: true, pct: 45 },
+        { icon: '🔑', label: 'Authenticator', color: '#00b4d8', loading: false },
+        { icon: '🏢', label: 'Portal', color: '#0078d4', loading: false },
+        { icon: '📊', label: 'Excel', color: '#217346', loading: true, pct: 20 },
+        { icon: '📝', label: 'Word', color: '#2b579a', loading: true, pct: 8 },
+        { icon: '📸', label: 'Camera', color: '#1c1c1e', loading: false },
+        { icon: '⚙️', label: 'Settings', color: '#636366', loading: false },
+        { icon: '🗺️', label: 'Maps', color: '#34c759', loading: false },
+        { icon: '📱', label: 'Phone', color: '#34c759', loading: false },
+      ];
+      return `<div class="screen-inner" style="width:100%;height:100%;
+        background:linear-gradient(175deg,#1a3a6b 0%,#0d1b3e 100%);
+        padding:calc(59px * var(--scale)) calc(8px * var(--scale)) calc(90px * var(--scale))">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:calc(16px * var(--scale));padding:calc(12px * var(--scale)) calc(8px * var(--scale))">
+          ${apps.map(a => `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:calc(4px * var(--scale))">
+            <div style="width:calc(60px * var(--scale));height:calc(60px * var(--scale));
+              background:${a.loading?'rgba(0,0,0,0.3)':''+a.color};
+              border-radius:calc(13px * var(--scale));
+              display:flex;align-items:center;justify-content:center;
+              font-size:calc(28px * var(--scale));position:relative;
+              ${a.loading?'border:2px solid rgba(255,255,255,0.2)':''}">
+              ${a.loading
+                ? `<svg viewBox="0 0 36 36" style="position:absolute;inset:0;width:100%;height:100%">
+                    <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="3"/>
+                    <circle cx="18" cy="18" r="15" fill="none" stroke="white" stroke-width="3"
+                      stroke-dasharray="${Math.round(a.pct*0.942)} 100" stroke-linecap="round"
+                      transform="rotate(-90 18 18)"/>
+                  </svg><span style="font-size:calc(22px * var(--scale));opacity:0.4">${a.icon}</span>`
+                : `<span>${a.icon}</span>`}
+            </div>
+            <div style="font-size:calc(11px * var(--scale));color:white;text-align:center;
+              text-shadow:0 1px 2px rgba(0,0,0,0.5);white-space:nowrap">${a.label}</div>
+          </div>`).join('')}
+        </div>
+        <div style="position:absolute;bottom:calc(34px * var(--scale));left:0;right:0;
+          display:flex;justify-content:center;gap:calc(20px * var(--scale))">
+          ${['📞','✉️','🌐','🎵'].map(ic => `
+          <div style="width:calc(60px * var(--scale));height:calc(60px * var(--scale));
+            background:rgba(255,255,255,0.15);border-radius:calc(13px * var(--scale));
+            display:flex;align-items:center;justify-content:center;font-size:calc(28px * var(--scale))">
+            ${ic}
+          </div>`).join('')}
+        </div>
+      </div>`;
+    },
+    notes: {
+      what: 'The iPhone home screen with company apps downloading. Apps with circular progress rings are still installing; solid icons are ready.',
+      script: '"See those apps with the circle loading bars? Those are your work apps downloading right now. Outlook and Teams are already done. The rest will be ready in a few minutes — no need to do anything."',
+      tips: [
+        { type: 'blue', text: 'Do NOT tap a loading app icon — it will try to open the incomplete app and may error.' },
+        { type: 'orange', text: 'If an app stops downloading (progress bar frozen): tap and hold the icon → Prioritize Download.' },
+        { type: 'orange', text: 'If apps don\'t download at all: confirm Wi-Fi is on. MDM-pushed apps require internet.' },
+        { type: 'green', text: 'Once apps finish downloading, have user open Outlook first — it will prompt for work sign-in and calendar/contact permission setup.' },
+        { type: 'blue', text: 'Full app deployment can take 5-20 minutes depending on number of apps and connection speed.' },
+      ]
+    }
+  },
+
+  {
+    id: 'setup-complete',
+    name: 'Setup Complete',
+    statusDark: true,
+    darkHome: true,
+    render() {
+      const checks = [
+        'iOS setup finished',
+        'Apple ID signed in',
+        'Face ID configured',
+        'iCloud enabled',
+        'Device enrolled in Intune',
+        'MDM profile installed',
+        'Company apps deploying',
+      ];
+      return `<div class="screen-inner" style="width:100%;height:100%;
+        background:linear-gradient(165deg,#001a0a 0%,#002a10 50%,#000d05 100%);
+        display:flex;flex-direction:column;align-items:center;
+        padding:calc(70px * var(--scale)) calc(20px * var(--scale)) calc(50px * var(--scale));
+        gap:calc(12px * var(--scale));text-align:center;overflow-y:auto">
+
+        <!-- Animated checkmark circle -->
+        <div style="position:relative;width:calc(88px * var(--scale));height:calc(88px * var(--scale));margin-bottom:calc(4px * var(--scale))">
+          <svg viewBox="0 0 88 88" style="width:100%;height:100%">
+            <circle cx="44" cy="44" r="40" fill="none" stroke="rgba(52,199,89,0.2)" stroke-width="4"/>
+            <circle cx="44" cy="44" r="40" fill="none" stroke="#34C759" stroke-width="4"
+              stroke-dasharray="251" stroke-dashoffset="0" stroke-linecap="round"
+              transform="rotate(-90 44 44)">
+              <animate attributeName="stroke-dashoffset" from="251" to="0" dur="0.8s" fill="freeze"/>
+            </circle>
+            <text x="44" y="56" text-anchor="middle" font-size="32" font-family="-apple-system">✓</text>
+          </svg>
+        </div>
+
+        <div style="font-size:calc(26px * var(--scale));font-weight:700;color:white">
+          Phone Setup Complete
+        </div>
+        <div style="font-size:calc(14px * var(--scale));color:rgba(255,255,255,0.5);line-height:1.5;margin-bottom:calc(4px * var(--scale))">
+          All steps completed successfully.<br>The user's device is ready.
+        </div>
+
+        <!-- Checklist -->
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+          border-radius:calc(14px * var(--scale));padding:calc(14px * var(--scale));
+          width:100%;text-align:left">
+          ${checks.map((c, i) => `
+          <div style="display:flex;align-items:center;gap:calc(10px * var(--scale));
+            padding:calc(7px * var(--scale)) 0;
+            border-bottom:${i < checks.length - 1 ? '1px solid rgba(255,255,255,0.07)' : 'none'}">
+            <div style="width:calc(20px * var(--scale));height:calc(20px * var(--scale));
+              border-radius:50%;background:#34C759;flex-shrink:0;
+              display:flex;align-items:center;justify-content:center;
+              font-size:calc(11px * var(--scale));color:white;font-weight:700">✓</div>
+            <div style="font-size:calc(13px * var(--scale));color:rgba(255,255,255,0.8)">${c}</div>
+          </div>`).join('')}
+        </div>
+
+        <!-- Post-setup reminders -->
+        <div style="background:rgba(255,159,10,0.1);border:1px solid rgba(255,159,10,0.3);
+          border-radius:calc(12px * var(--scale));padding:calc(12px * var(--scale));
+          width:100%;text-align:left;margin-top:calc(4px * var(--scale))">
+          <div style="font-size:calc(11px * var(--scale));font-weight:700;text-transform:uppercase;
+            letter-spacing:0.5px;color:rgba(255,159,10,0.9);margin-bottom:calc(8px * var(--scale))">
+            Remind User
+          </div>
+          ${[
+            'Sign into Outlook with work email',
+            'Sign into Teams',
+            'Note your Apple ID & passcode somewhere safe',
+            'Connect to office Wi-Fi when on-site',
+          ].map(r => `
+          <div style="display:flex;gap:8px;align-items:flex-start;
+            padding:calc(4px * var(--scale)) 0;font-size:calc(12px * var(--scale));
+            color:rgba(255,255,255,0.7);line-height:1.4">
+            <span style="color:#FF9F0A;flex-shrink:0">→</span>${r}
+          </div>`).join('')}
+        </div>
+
+      </div>`;
+    },
+    notes: {
+      what: 'The remote setup session is complete. Use this screen as a final reference checklist before closing the call.',
+      script: '"You\'re all set! Your iPhone is set up, enrolled in our system, and your work apps are on their way. Is there anything else you need help with before we wrap up?"',
+      tips: [
+        { type: 'green', text: 'Verify with the user: can they see their home screen, and can they see Company Portal?' },
+        { type: 'blue', text: 'Ask them to open Outlook and sign in before ending the call — first sign-in often needs tech assistance.' },
+        { type: 'blue', text: 'Ask them to open Teams and confirm it loads — a common first-use issue is needing to re-authenticate.' },
+        { type: 'orange', text: 'If any apps are still downloading: remind them to stay on Wi-Fi and the apps will finish on their own.' },
+        { type: 'orange', text: 'If Intune shows the device as "Not compliant" after enrollment: check that the OS version meets the minimum policy requirement.' },
+        { type: 'green', text: 'Document the setup in your ticket: date, device model, iOS version, Apple ID used, and enrollment confirmation.' },
+      ]
+    }
+  },
+];
+
+/* ════════════════════════════════════════════════════
+   PASSCODE INTERACTION
+════════════════════════════════════════════════════ */
+let pcDigits = 0;
+
+window.pcTap = function(key) {
+  if (key === '⌫') {
+    if (pcDigits > 0) {
+      pcDigits--;
+      document.getElementById(`dot${pcDigits}`)?.classList.remove('filled');
+    }
+  } else if (key && pcDigits < 6) {
+    document.getElementById(`dot${pcDigits}`)?.classList.add('filled');
+    pcDigits++;
+    if (pcDigits === 6) {
+      setTimeout(() => {
+        pcDigits = 0;
+        for (let i = 0; i < 6; i++) document.getElementById(`dot${i}`)?.classList.remove('filled');
+        // Auto-advance after passcode is fully entered
+        setTimeout(() => advanceScreen(), 200);
+      }, 500);
+    }
+  }
+};
+
+/* ════════════════════════════════════════════════════
+   HELLO SCREEN ANIMATION
+════════════════════════════════════════════════════ */
+const HELLO_WORDS = ['Hello','Hola','Bonjour','こんにちは','你好','Ciao','Merhaba','مرحبًا','Hej','Olá','안녕하세요','Привет'];
+let helloIdx = 0, helloTimer = null;
+
+function startHelloAnimation() {
+  stopHelloAnimation();
+  const el = document.getElementById('hello-word');
+  if (!el) return;
+  el.textContent = HELLO_WORDS[helloIdx];
+  helloTimer = setInterval(() => {
+    const e = document.getElementById('hello-word');
+    if (!e) { stopHelloAnimation(); return; }
+    e.style.opacity = '0';
+    e.style.transform = 'translateY(-12px)';
+    e.style.transition = 'opacity 0.4s,transform 0.4s';
+    setTimeout(() => {
+      const e2 = document.getElementById('hello-word');
+      if (!e2) return;
+      helloIdx = (helloIdx + 1) % HELLO_WORDS.length;
+      e2.textContent = HELLO_WORDS[helloIdx];
+      e2.style.opacity = '0';
+      e2.style.transform = 'translateY(12px)';
+      e2.style.transition = 'none';
+      setTimeout(() => {
+        const e3 = document.getElementById('hello-word');
+        if (!e3) return;
+        e3.style.opacity = '1';
+        e3.style.transform = 'translateY(0)';
+        e3.style.transition = 'opacity 0.4s,transform 0.4s';
+      }, 50);
+    }, 400);
+  }, 1800);
+}
+
+function stopHelloAnimation() {
+  if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+}
+
+/* ════════════════════════════════════════════════════
+   APP STATE & RENDERING
+════════════════════════════════════════════════════ */
+let currentIdx = 0;
+let direction = 'forward';
+
+function renderAll() {
+  const screen = SCREENS[currentIdx];
+  const total = SCREENS.length;
+
+  // Step counter
+  document.getElementById('step-counter').textContent = `Step ${currentIdx+1} of ${total}`;
+
+  // Progress
+  const pct = ((currentIdx) / (total-1)) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  // Status bar
+  const sb = document.getElementById('status-bar');
+  sb.className = 'status-bar ' + (screen.statusDark ? 'dark' : 'light');
+
+  // Home indicator
+  const hi = document.getElementById('home-ind');
+  hi.className = 'home-ind ' + (screen.darkHome ? 'dark' : 'light');
+
+  // Screen content
+  const slot = document.getElementById('screen-slot');
+  const html = screen.render();
+  const inner = document.createElement('div');
+  inner.innerHTML = html;
+  const innerEl = inner.firstElementChild;
+  if (innerEl && direction === 'back') {
+    innerEl.classList.add('back');
+  }
+  slot.innerHTML = '';
+  slot.appendChild(innerEl || inner);
+
+  // Start hello animation if needed
+  if (screen.id === 'hello') {
+    setTimeout(startHelloAnimation, 100);
+  } else {
+    stopHelloAnimation();
+  }
+
+  // Reset passcode
+  if (screen.id === 'passcode') { pcDigits = 0; }
+
+  // Buttons
+  document.getElementById('btn-prev').disabled = currentIdx === 0;
+  document.getElementById('btn-next').disabled = currentIdx === total - 1;
+  document.getElementById('btn-next').textContent = currentIdx === total - 1 ? 'Done ✓' : 'Next →';
+
+  // Steps sidebar
+  renderSteps();
+
+  // Tech notes
+  renderNotes(screen.notes);
+}
+
+function renderSteps() {
+  const sidebar = document.getElementById('steps-sidebar');
+  sidebar.innerHTML = '<div class="sidebar-label">Setup Flow</div>' +
+    SCREENS.map((s, i) => {
+      let cls = '';
+      if (i === currentIdx) cls = 'active';
+      else if (i < currentIdx) cls = 'done';
+      return `<div class="step-item ${cls}" onclick="jumpTo(${i})">
+        <div class="step-num">${i < currentIdx ? '✓' : i+1}</div>
+        <div class="step-label">${s.name}</div>
+      </div>`;
+    }).join('');
+}
+
+function renderNotes(notes) {
+  const panel = document.getElementById('notes-content');
+  if (!notes) { panel.innerHTML = ''; return; }
+
+  let html = '';
+
+  if (notes.what) {
+    html += `<div class="note-block">
+      <div class="note-block-title">What's happening</div>
+      <div class="note-card">${notes.what}</div>
+    </div>`;
+  }
+
+  if (notes.script) {
+    html += `<div class="note-block">
+      <div class="note-block-title">Say to user</div>
+      <div class="script-card">${notes.script}</div>
+    </div>`;
+  }
+
+  if (notes.tips && notes.tips.length) {
+    html += `<div class="note-block">
+      <div class="note-block-title">Watch for</div>`;
+    notes.tips.forEach(t => {
+      const icons = { blue: 'ℹ', orange: '⚠', green: '✓' };
+      html += `<div class="tip-row">
+        <div class="tip-dot ${t.type}">${icons[t.type]||'•'}</div>
+        <div class="tip-text">${t.text}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  panel.innerHTML = html;
+}
+
+function jumpTo(idx) {
+  direction = idx > currentIdx ? 'forward' : 'back';
+  currentIdx = idx;
+  renderAll();
+}
+
+// ── SHARED ADVANCE/BACK HELPERS ──────────────────────────────────────────────
+let tapping = false; // debounce rapid taps
+
+function advanceScreen() {
+  if (tapping) return;
+  if (currentIdx >= SCREENS.length - 1) return;
+  tapping = true;
+  direction = 'forward';
+  currentIdx++;
+  renderAll();
+  setTimeout(() => { tapping = false; }, 350);
+}
+
+function backScreen() {
+  if (tapping) return;
+  if (currentIdx <= 0) return;
+  tapping = true;
+  direction = 'back';
+  currentIdx--;
+  renderAll();
+  setTimeout(() => { tapping = false; }, 350);
+}
+
+// ── IN-SCREEN TAP HANDLER ────────────────────────────────────────────────────
+// Buttons that should NOT navigate (dead-ends, info links, destructive)
+const NO_NAV_PHRASES = [
+  'cancel', 'disagree', 'forgot', 'create a free apple id',
+  'sign-in options', 'sign in with a certificate', 'sign in with windows',
+  "didn't get a code", 'use a different phone number', 'more information',
+  'passcode options', 'see how your data', 'customize settings'
+];
+
+document.getElementById('screen-slot').addEventListener('click', function(e) {
+  // Let passcode keys handle themselves
+  if (e.target.closest('.pc-key')) return;
+
+  const target = e.target.closest(
+    '.ios-btn, .ios-row, button, .welcome-btn, .appear-option, ' +
+    '.toggle-switch, .qs-phone, [data-tap]'
+  );
+  if (!target) return;
+
+  const text = (target.innerText || target.textContent || '').trim().toLowerCase();
+
+  // Visual tap feedback on the element
+  target.style.transition = 'opacity 0.08s, transform 0.08s';
+  target.style.opacity   = '0.5';
+  target.style.transform = 'scale(0.96)';
+  setTimeout(() => {
+    target.style.opacity   = '';
+    target.style.transform = '';
+    target.style.transition = '';
+  }, 160);
+
+  // Dead-end button — flash but don't navigate
+  if (NO_NAV_PHRASES.some(p => text.includes(p))) return;
+
+  // Advance after the visual feedback completes
+  setTimeout(() => advanceScreen(), 180);
+});
+
+document.getElementById('btn-next').addEventListener('click', advanceScreen);
+document.getElementById('btn-prev').addEventListener('click', backScreen);
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight' && currentIdx < SCREENS.length-1) { direction='forward'; currentIdx++; renderAll(); }
+  if (e.key === 'ArrowLeft'  && currentIdx > 0)                { direction='back'; currentIdx--; renderAll(); }
+});
+
+// Live clock
+function updateClock() {
+  const now = new Date();
+  let h = now.getHours(), m = now.getMinutes();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  const str = `${h}:${m.toString().padStart(2,'0')}`;
+  const el = document.getElementById('status-time');
+  if (el) el.textContent = str;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// Initial render
+renderAll();
+</script>
+</body>
+</html>
