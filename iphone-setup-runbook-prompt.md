@@ -1,8 +1,8 @@
-Create a technician runbook titled **"Remote iPhone Setup — Technician Guide"** for Varay IT staff who are walking end users through a new iPhone setup over the phone or remote session. The device is supervised via Apple Business Manager (ABM) and enrolled in Microsoft Intune using Apple Configurator. Company Portal is pre-installed on the device automatically — users do not visit the App Store.
+Create a technician runbook titled **"Remote iPhone Setup — Technician Guide"** for IT staff who are walking end users through a new iPhone setup over the phone or remote session. The device is supervised via Apple Business Manager (ABM) and enrolled in Microsoft Intune using Apple Configurator. Company Portal is pre-installed on the device automatically — users do not visit the App Store.
 
 Write the runbook from the technician's perspective. Include a script suggestion (what to say to the user) and a watch-for section (common problems and fixes) at each major step. Do not include end-user instructions — this is strictly a tech reference.
 
-Varay techs also have access to an internal iPhone Setup Simulator tool (a local HTML file opened in any browser) that mirrors every screen the user sees in real time — from the Hello screen through iOS setup, Company Portal sign-in, Intune enrollment, and app deployment. The simulator shows 30 steps with matching tech notes, scripts, and watch-fors on a side panel, and can be navigated by clicking on-screen buttons just like the real device. Reference this simulator in the runbook as the primary visual aid techs should have open during a remote setup call. Mention it in the Overview and wherever it is especially useful (e.g. Face ID, passcode, Company Portal enrollment screens).
+Techs also have access to an internal iPhone Setup Simulator tool (a local HTML file opened in any browser) that mirrors every screen the user sees in real time — from the Hello screen through iOS setup, Company Portal sign-in, Intune enrollment, and app deployment. The simulator shows 30 steps with matching tech notes, scripts, and watch-fors on a side panel, and can be navigated by clicking on-screen buttons just like the real device. Reference this simulator in the runbook as the primary visual aid techs should have open during a remote setup call. Mention it in the Overview and wherever it is especially useful (e.g. Face ID, passcode, Company Portal enrollment screens).
 
 ---
 
@@ -52,7 +52,7 @@ Steps after iOS setup is complete. Device is ABM supervised so Company Portal is
 Steps to cover:
 1. Locate Company Portal on home screen — blue building icon, may have a red badge
 2. Open Company Portal — tap Sign In
-3. Microsoft sign-in page — enter work email (name@varay.com format)
+3. Microsoft sign-in page — enter work email ([company email] format)
 4. Enter work account password — note first-time users may be forced to change it
 5. Multi-Factor Authentication — approve via Microsoft Authenticator or SMS code
 6. Allow Device Management prompt — user must tap Allow (required)
