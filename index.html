@@ -890,7 +890,7 @@ const SCREENS = [
       const networks = [
         { name: 'HomeNetwork_5G', lock: true, strength: 'strong' },
         { name: 'XFINITY_2G', lock: true, strength: 'strong' },
-        { name: 'Varay-Guest', lock: true, strength: 'medium' },
+        { name: 'Guest-Network', lock: true, strength: 'medium' },
         { name: 'ATT-WiFi-3490', lock: true, strength: 'weak' },
         { name: 'OpenNetwork', lock: false, strength: 'medium' },
       ];
@@ -1724,7 +1724,7 @@ const SCREENS = [
           <div style="background:white;border:1px solid #8a8886;border-radius:4px;
             padding:calc(10px * var(--scale)) calc(12px * var(--scale));margin-bottom:calc(16px * var(--scale))">
             <div style="font-size:calc(11px * var(--scale));color:#605e5c;margin-bottom:2px">Email, phone, or Skype</div>
-            <div style="font-size:calc(15px * var(--scale));color:#a19f9d">name@varay.com</div>
+            <div style="font-size:calc(15px * var(--scale));color:#a19f9d">name@company.com</div>
           </div>
           <div style="font-size:calc(13px * var(--scale));color:#605e5c;margin-bottom:calc(20px * var(--scale))">
             No account? <span style="color:#0078d4">Create one!</span>
@@ -1741,9 +1741,9 @@ const SCREENS = [
     },
     notes: {
       what: 'Microsoft sign-in page. User enters their work email address (the one your org uses for Microsoft 365).',
-      script: '"You\'ll see a Microsoft sign-in screen. Type your work email address — that\'s your [company] email, like name@varay.com — then tap Next."',
+      script: '"You\'ll see a Microsoft sign-in screen. Type your work email address — that\'s your [company] email, like name@company.com — then tap Next."',
       tips: [
-        { type: 'blue', text: 'Email format is usually firstname.lastname@varay.com or first initial + last name.' },
+        { type: 'blue', text: 'Email format is usually firstname.lastname@company.com or first initial + last name.' },
         { type: 'orange', text: 'Wrong email domain? The org domain must match what\'s configured in Intune/Azure AD.' },
         { type: 'orange', text: '"Account does not exist" error: verify spelling, or check if the account has been created in Azure AD yet.' },
         { type: 'green', text: 'If the org uses SSO or a custom domain, the page may redirect to a company-branded login page — that\'s normal.' },
@@ -1765,7 +1765,7 @@ const SCREENS = [
           <div style="color:#0078d4;font-size:calc(22px * var(--scale));font-weight:700">Microsoft</div>
         </div>
         <div style="flex:1;overflow-y:auto;padding:calc(24px * var(--scale)) calc(20px * var(--scale))">
-          <div style="font-size:calc(13px * var(--scale));color:#605e5c;margin-bottom:calc(4px * var(--scale))">name@varay.com</div>
+          <div style="font-size:calc(13px * var(--scale));color:#605e5c;margin-bottom:calc(4px * var(--scale))">name@company.com</div>
           <div style="font-size:calc(20px * var(--scale));font-weight:600;color:#201f1e;margin-bottom:calc(16px * var(--scale))">Enter password</div>
           <div style="background:white;border:1px solid #8a8886;border-radius:4px;
             padding:calc(10px * var(--scale)) calc(12px * var(--scale));margin-bottom:calc(16px * var(--scale));
@@ -1818,7 +1818,7 @@ const SCREENS = [
               font-size:calc(34px * var(--scale));margin-bottom:calc(16px * var(--scale))">🔒</div>
             <div class="s-title" style="font-size:calc(22px * var(--scale))">Allow Device Management?</div>
             <div class="s-body" style="margin-bottom:calc(16px * var(--scale))">
-              <strong style="color:black">Varay</strong> needs to manage this device to give you access to company resources. Your organization can:
+              <strong style="color:black">Your IT team</strong> needs to manage this device to give you access to company resources. Your organization can:
             </div>
           </div>
           <div style="background:white;border-radius:calc(12px * var(--scale));margin:0 calc(16px * var(--scale)) calc(12px * var(--scale));overflow:hidden">
@@ -1863,7 +1863,7 @@ const SCREENS = [
         <div class="s-scroll">
           <div style="padding:calc(20px * var(--scale)) calc(24px * var(--scale)) calc(8px * var(--scale));text-align:center">
             <div style="font-size:calc(22px * var(--scale));font-weight:700;color:black;margin-bottom:calc(8px * var(--scale))">Install Profile</div>
-            <div style="font-size:calc(14px * var(--scale));color:var(--ios-gray1)">Varay Management Profile</div>
+            <div style="font-size:calc(14px * var(--scale));color:var(--ios-gray1)">Company Management Profile</div>
           </div>
           <div style="background:#fff8e1;border:1px solid #ffd54f;border-radius:calc(10px * var(--scale));
             margin:0 calc(16px * var(--scale)) calc(12px * var(--scale));
@@ -1871,13 +1871,13 @@ const SCREENS = [
             display:flex;align-items:flex-start;gap:8px">
             <span>⚠️</span>
             <div style="font-size:calc(13px * var(--scale));color:#5d4037;line-height:1.45">
-              Installing this profile will allow Varay IT to manage your iPhone. Review the profile details below.
+              Installing this profile will allow your IT team to manage your iPhone. Review the profile details below.
             </div>
           </div>
           <div class="ios-list" style="margin-top:0">
             <div class="ios-row" style="flex-direction:column;align-items:flex-start;gap:2px">
               <div style="font-size:calc(13px * var(--scale));color:var(--ios-gray1)">Signed by</div>
-              <div class="row-title">Varay IT</div>
+              <div class="row-title">Your IT</div>
             </div>
             <div class="ios-row" style="flex-direction:column;align-items:flex-start;gap:2px">
               <div style="font-size:calc(13px * var(--scale));color:var(--ios-gray1)">Contains</div>
